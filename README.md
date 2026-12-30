@@ -14,6 +14,10 @@ Funciona no celular e no computador, direto no navegador.
 
 Para chamar alguém, abra uma sala e toque em **Convidar pelo link**. Quem abrir o link cai direto na sala.
 
+## Baixar como aplicativo
+
+No jogo, abra **Ajustes > Baixar o app**. No Android e no PC o navegador instala na hora; no iPhone o jogo mostra o caminho pelo Safari. Depois de instalado, os modos solo funcionam sem internet.
+
 ## Como o projeto está organizado
 
 ```
@@ -29,6 +33,9 @@ docs/                  o site (o GitHub Pages publica esta pasta)
     rede.js galera.js  regras do duelo e da Galera
     nuvem.js           conversa com o servidor (Firebase)
     config.js          endereço do servidor
+    instala.js         botão Baixar o app
+  sw.js                guarda o jogo no aparelho para abrir sem internet
+  manifest.webmanifest nome, ícone e cor do aplicativo
 servidor/              o lado do servidor (Firebase)
   database.rules.json  quem pode ler e gravar o quê
   firebase.json        login anônimo e regras
@@ -55,7 +62,7 @@ npx firebase-tools deploy --only auth,database
 npx serve docs
 ```
 
-Mudou algo em `docs/` e enviou para o GitHub? O site atualiza sozinho em cerca de um minuto.
+Mudou algo em `docs/` e enviou para o GitHub? O site atualiza sozinho em cerca de um minuto. Se trocar uma música, um mapa ou uma imagem, aumente o número de `GUARDA` em `docs/sw.js`, senão os aparelhos continuam com o arquivo antigo.
 
 ## Créditos
 
