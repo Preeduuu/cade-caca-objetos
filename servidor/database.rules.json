@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "ranking": {
+      ".read": "auth != null",
+      ".indexOn": ["semfim", "trofeus", "dia"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['nome', 'avatar', 'moldura', 'nivel', 'semfim', 'trofeus', 'achados', 'dia', 'diaT'])",
+        "nome": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14" },
+        "avatar": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{1,20}$/i)" },
+        "moldura": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{1,12}$/)" },
+        "nivel": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999" },
+        "semfim": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000" },
+        "trofeus": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000" },
+        "achados": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000" },
+        "dia": { ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/))" },
+        "diaT": { ".validate": "newData.isNumber() && (newData.val() === 0 || (newData.val() >= 3000 && newData.val() <= 86400000))" },
+        "$outro": { ".validate": false }
+      }
+    },
+
+    "abertas": {
+      ".read": "auth != null",
+      "$aba": {
+        ".write": "auth != null && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || newData.child('u').val() === auth.uid)",
+        ".validate": "$aba.length <= 40 && newData.hasChildren(['u', 'd'])",
+        "u": { ".validate": "newData.isString()" },
+        "d": { ".validate": "newData.isString() && newData.val().length <= 400" },
+        "$outro": { ".validate": false }
+      }
+    },
+
+    "salas": {
+      "$sala": {
+        ".read": "auth != null && $sala.matches(/^(duelo|galera)-[a-z0-9]{4,8}$/)",
+        "$aba": {
+          ".write": "auth != null && $sala.matches(/^(duelo|galera)-[a-z0-9]{4,8}$/) && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || newData.child('u').val() === auth.uid)",
+          ".validate": "$aba.length <= 40 && newData.hasChildren(['u'])",
+          "u": { ".validate": "newData.isString()" },
+          "p": {
+            "$campo": { ".validate": "$campo.matches(/^[a-z]{1,10}$/) && newData.isString() && newData.val().length <= 12000" }
+          },
+          "$outro": { ".validate": false }
+        }
+      }
+    }
+  }
+}
