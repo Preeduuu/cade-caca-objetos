@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><title>Teste de conexão</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body { margin: 0; padding: 24px 20px; background: #0b6b60; color: #fff6e6; font: 600 18px/1.4 system-ui, sans-serif; } li { margin: 10px 0; overflow-wrap: anywhere; } a { color: #ffc23d; }</style>
+</head>
+<body>
+<h1>Teste de conexão</h1>
+<p>Mostra se este aparelho alcança os servidores da disputa. Basta um funcionar.</p>
+<ul id="lista"></ul>
+<p id="sala">Sala: testando...</p>
+<p><a href="./">Voltar ao jogo</a></p>
+<script type="module">
+import { Mqtt } from './js/mqtt.js';
+import { SERVIDORES, conectar, novoCodigo } from './js/rede.js';
+for (const url of SERVIDORES) {
+  const li = document.createElement('li'), id = Math.random().toString(36).slice(2, 10), t0 = performance.now(), topico = `lavou-ta-novo/teste/${id}`; let foi = false;
+  const nome = new URL(url).hostname, diz = (t) => { li.textContent = `${nome}: ${t}`; }; diz('ligando...'); document.getElementById('lista').append(li);
+  const m = new Mqtt(url, id, topico, () => { if (!foi) { foi = true; diz(`funcionou em ${Math.round(performance.now() - t0)} ms`); m.fechar(); } });
+  const manda = setInterval(() => { if (foi) return clearInterval(manda); m.publicar(topico, 'oi'); }, 300);
+  setTimeout(() => { if (!foi) { diz('não respondeu'); m.fechar(); clearInterval(manda); } }, 15000);
+}
+// dois jogadores de mentira entrando na mesma sala
+const diz = (t) => { document.getElementById('sala').textContent = `Sala: ${t}`; };
+try {
+  const cod = novoCodigo(), a = await conectar(cod); a.enviar({ nome: 'A' }); const b = await conectar(cod); b.enviar({ nome: 'B' }); let ab = false, ba = false;
+  const ve = () => { if (ab && ba) { diz('os dois jogadores se acharam'); a.sair(); b.sair(); } }; a.aoMudar((d) => { if (d?.nome === 'B') { ab = true; ve(); } }); b.aoMudar((d) => { if (d?.nome === 'A') { ba = true; ve(); } });
+  setTimeout(() => { if (!(ab && ba)) diz('os jogadores não se acharam'); }, 12000);
+} catch (e) { diz(`falhou (${e.message})`); }
+</script>
+</body>
+</html>

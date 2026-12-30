@@ -33,7 +33,7 @@ async function pelaClaude(codigo) {
 
 // Pela internet: três servidores públicos de recado (MQTT) ao mesmo tempo. Basta um funcionar.
 // Ninguém guarda nada: o servidor só repassa o que chega para quem está ouvindo o mesmo código.
-const SERVIDORES = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+export const SERVIDORES = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const SILENCIO = 9000;                 // sem notícia por este tempo (ms) = o outro saiu
 async function pelaInternet(codigo) {
   const eu = Math.random().toString(36).slice(2, 12), base = `lavou-ta-novo/v1/${codigo}/`, c = caixa();
