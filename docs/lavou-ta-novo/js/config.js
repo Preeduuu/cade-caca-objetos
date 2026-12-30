@@ -34,3 +34,14 @@ export const CLIENTES = [
   { modelo: 'car_sedan', quem: 'iara',        nome: 'Professora Iara', pedido: 'Estacionei embaixo da mangueira. Me arrependi.', motor: { oleo: 'ok', agua: 'ok', bateria: 'ok' } },
   { modelo: 'car_police', quem: 'neto',       nome: 'Sargento Neto', pedido: 'Capricha, que tem vistoria.', motor: { oleo: 'ok', agua: 'ok', bateria: 'fraca' } },
 ];
+
+// Servidor da disputa ao vivo (o mesmo projeto do Cadê?). Estes dados são públicos por natureza:
+// quem protege o banco são as regras do Firebase, em servidor/database.rules.json do repositório do Cadê?.
+export const FIREBASE = {
+  apiKey: 'AIzaSyBtHAbXVdU35-RhNBekHtnhHa5oHCiigUM',
+  authDomain: 'cade-caca-objetos.firebaseapp.com',
+  databaseURL: 'https://cade-caca-objetos-default-rtdb.firebaseio.com',
+  projectId: 'cade-caca-objetos',
+  appId: '1:285662061736:web:b397e08b70e31e6ea3ce9d',
+};
+export const VERSAO_SDK = '13.5.1';

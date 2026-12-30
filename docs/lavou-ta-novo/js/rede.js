@@ -2,9 +2,9 @@
 //
 // Três caminhos com a mesma cara: { enviar(estado), aoMudar(fn), sair() }
 //   Claude  - quando o jogo abre como artefato do Claude (os dois na mesma página)
-//   Internet - no site próprio: servidores públicos repassam os recados (mqtt.js)
+//   Firebase - no site próprio: um banco de dados ao vivo passa o estado de um para o outro
 //   Abas    - duas abas do mesmo navegador, para testar (abrir com #teste)
-import { Mqtt } from './mqtt.js';
+import { FIREBASE, VERSAO_SDK } from './config.js';
 
 const letras = 'abcdefghjkmnpqrstuvwxyz';
 export const novoCodigo = () => Array.from({ length: 4 }, () => letras[Math.floor(Math.random() * letras.length)]).join('');
@@ -31,29 +31,33 @@ async function pelaClaude(codigo) {
   return { enviar: (jogo) => pagina.presence({ sala: codigo, jogo }).catch(() => {}), aoMudar: c.aoMudar, sair: () => { parar(); pagina.presence({ sala: null, jogo: null }).catch(() => {}); } };
 }
 
-// Pela internet: três servidores públicos de recado (MQTT) ao mesmo tempo. Basta um funcionar.
-// Ninguém guarda nada: o servidor só repassa o que chega para quem está ouvindo o mesmo código.
-export const SERVIDORES = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-const SILENCIO = 9000;                 // sem notícia por este tempo (ms) = o outro saiu
-async function pelaInternet(codigo) {
-  const eu = Math.random().toString(36).slice(2, 12), base = `lavou-ta-novo/v1/${codigo}/`, c = caixa();
-  let ultimo = null, vez = 0, visto = 0, dele = null, dona = null, fechado = false;
-  // as três cópias do mesmo recado chegam: vale só a mais nova
-  const chegou = (topico, texto) => {
-    const quem = topico.slice(base.length); if (quem === eu) return;
-    let d; try { d = JSON.parse(texto); } catch { return; }
-    if (!d || typeof d.v !== 'number' || (dona && dona !== quem && performance.now() - visto < SILENCIO)) return;   // sala é de dois
-    if (dona !== quem) { dona = quem; dele = -1; }
-    if (d.v <= dele) return; dele = d.v; visto = performance.now(); c.chegou(d.jogo ?? null); if (!d.jogo) dona = null;
-  };
-  const linhas = (window.SERVIDORES_TESTE ?? SERVIDORES).map((url) => new Mqtt(url, eu, base + '+', chegou));
-  const mandar = () => { const t = JSON.stringify({ v: ++vez, jogo: ultimo }); for (const l of linhas) l.publicar(base + eu, t); };
-  const sair = () => { if (fechado) return; ultimo = null; mandar(); fechado = true; clearInterval(pulso); setTimeout(() => linhas.forEach((l) => l.fechar()), 300); };
-  // um sinal por segundo mantém a ligação viva e avisa quem acabou de entrar
-  const pulso = setInterval(() => { if (ultimo) mandar(); if (dona && performance.now() - visto > SILENCIO) { dona = null; c.chegou(null); } }, 1000);
-  for (let k = 0; k < 75 && !linhas.some((l) => l.pronto); k++) await dormir(200);
-  if (!linhas.some((l) => l.pronto)) { sair(); throw erro('sem-conexao'); }
-  return { enviar: (jogo) => { ultimo = jogo; mandar(); }, aoMudar: c.aoMudar, sair };
+// Pela internet, usando o Firebase. Cada um escreve só na própria linha da sala e lê a do outro.
+// A pessoa não precisa de conta: o login é anônimo. A linha some sozinha se o celular sumir.
+const CDN = `https://www.gstatic.com/firebasejs/${VERSAO_SDK}/firebase-`;
+const prazo = (p, ms) => Promise.race([p, dormir(ms).then(() => { throw erro('sem-conexao'); })]);
+let banco = null;
+async function ligarBanco() {
+  if (banco) return banco;
+  const [A, U, D] = await prazo(Promise.all(['app.js', 'auth.js', 'database.js'].map((m) => import(CDN + m))), 20000);
+  const app = A.initializeApp(FIREBASE, 'lavou-ta-novo'), { user } = await prazo(U.signInAnonymously(U.getAuth(app)), 15000);
+  return (banco = { D, db: D.getDatabase(app), uid: user.uid });
+}
+async function peloFirebase(codigo) {
+  const { D, db, uid } = await ligarBanco(), c = caixa();
+  // "lv" separa estas salas das do Cadê?, que moram no mesmo banco
+  const sala = D.ref(db, `salas/duelo-lv${codigo}`), minha = D.push(sala); let ultimo = null, dele = null, negou = false;
+  const escrever = () => D.set(minha, { u: uid, p: { jogo: JSON.stringify(ultimo) } });
+  const parar = [
+    D.onValue(sala, (s) => {
+      const gente = {}; s.forEach((f) => { if (f.key !== minha.key) { try { gente[f.key] = JSON.parse(f.child('p/jogo').val()); } catch { /* linha estranha: ignora */ } } });
+      if (!gente[dele]) dele = Object.keys(gente).find((k) => gente[k]) ?? null;      // sala é de dois: fica com o primeiro que chegou
+      c.chegou(dele ? gente[dele] : null);
+    }, () => { negou = true; }),
+    // toda vez que a internet volta, refaz a própria linha
+    D.onValue(D.ref(db, '.info/connected'), (s) => { if (s.val() === true) { D.onDisconnect(minha).remove().catch(() => {}); if (ultimo) escrever().catch(() => {}); } }),
+  ];
+  await prazo(D.get(sala), 12000).catch((e) => { parar.forEach((f) => f()); throw negou ? erro('sala-negada') : e; });
+  return { enviar: (jogo) => { ultimo = jogo; escrever().catch(() => {}); }, aoMudar: c.aoMudar, sair: () => { parar.forEach((f) => f()); ultimo = null; D.remove(minha).catch(() => {}); } };
 }
 
 function pelasAbas(codigo) {
@@ -66,5 +70,5 @@ function pelasAbas(codigo) {
 export async function conectar(codigoCru) {
   const codigo = limpar(codigoCru); if (codigo.length !== 4) throw new Error('codigo');
   if (location.hash === '#teste') return pelasAbas(codigo);
-  return (await pelaClaude(codigo)) ?? pelaInternet(codigo);
+  return (await pelaClaude(codigo)) ?? peloFirebase(codigo);
 }
