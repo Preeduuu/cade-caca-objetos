@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lavou Tá Novo</title>
+<meta name="claude:search" content="Jogo de lava-jato em 3D para celular. O jogador tira a lama de um carro com uma lavadora de pressão, dando a volta nele num lava-jato de bairro, contra o relógio ou ao vivo contra um amigo, levanta o carro no elevador e compra lavadoras melhores. Dá para jogar no toque ou andando em volta do carro em realidade aumentada.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="importmap">{ "imports": { "three": "./libs/three.module.min.js" } }</script>
+</head>
+<body data-modo="menu" data-painel="aviso">
+<canvas id="jogo"></canvas>
+
+<div id="ui">
+  <!-- 1. primeiro aviso: espaço -->
+  <section class="painel cheio" id="aviso">
+    <h1>Primeiro, ache um lugar com espaço</h1>
+    <div class="area">
+      <span class="medida cima">3,5 m</span><span class="medida lado-esq">2,5 m</span>
+      <img src="arte/carro-de-cima.png" alt="Carro visto de cima, no meio da área livre">
+      <svg viewBox="0 0 350 250" aria-hidden="true">
+        <ellipse cx="175" cy="125" rx="142" ry="92" fill="none" stroke="#fff6e6" stroke-width="4" stroke-dasharray="2 13" stroke-linecap="round"/>
+        <g transform="translate(52 190)"><circle r="17" fill="#ffc23d"/><circle r="8" cy="-1" fill="#5b3a24"/><rect x="11" y="-15" width="8" height="14" rx="2" fill="#1d2b2a" transform="rotate(35 15 -8)"/></g>
+      </svg>
+    </div>
+    <ul>
+      <li>Tire do caminho móvel, fio, tapete e bicho</li>
+      <li>Deixe a luz acesa, a câmera precisa ver o chão</li>
+      <li>Fique longe de escada, rua e varanda</li>
+    </ul>
+    <p class="menor">Jogando contra um amigo? Cada um acha o seu lugar.</p>
+    <button class="botao vermelho" data-ir="menu">Achei um lugar</button>
+    <p id="carregando">Enchendo o balde...</p>
+  </section>
+
+  <!-- 2. menu -->
+  <section class="painel" id="menu" hidden>
+    <div class="topo"><span class="dinheiro">R$ 0</span><button class="chapa amarelo" data-ir="loja"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1.300 11H5.300zM8 9V7a4 4 0 0 1 8 0v2h-2V7a2 2 0 0 0-4 0v2z"/></svg>Loja</button></div>
+    <h1 class="letreiro"><span>Lavou</span><span>tá novo</span></h1>
+    <div class="base">
+      <article class="comanda">
+        <p class="menor"><span>Comanda</span><span id="comanda-numero"></span></p>
+        <img id="cliente-foto" alt=""><div><p class="nome" id="cliente-nome"></p><p id="cliente-fala"></p></div>
+      </article>
+      <div class="so-andar">
+        <fieldset><legend>Tamanho do carro</legend>
+          <label><input type="radio" name="tamanho" value="medio" checked><span>Médio<small>2,5 x 3,5 m</small></span></label>
+          <label><input type="radio" name="tamanho" value="pequeno"><span>Pequeno<small>2,1 x 2,8 m</small></span></label>
+        </fieldset>
+        <button class="botao vermelho" id="btn-andar">Lavar andando</button>
+      </div>
+      <div class="dupla igual"><button class="botao vermelho" id="btn-toque">Lavar</button><button class="botao azul" data-ir="duelo">Contra amigo</button></div>
+      <p id="desafio"><b>Desafio de hoje</b><span id="desafio-texto"></span><em id="desafio-premio"></em></p>
+      <p class="rodape"><span id="meta"></span><button class="link" data-ir="album">Achados</button><button class="link" data-ir="creditos">Créditos</button></p>
+    </div>
+  </section>
+
+  <!-- loja -->
+  <section class="painel cheio lista" id="loja" hidden>
+    <div class="topo"><button class="chapa claro" data-ir="menu">Voltar</button><h2>Loja</h2><span class="dinheiro"></span></div>
+    <div id="prateleiras"></div>
+  </section>
+
+  <!-- álbum de achados -->
+  <section class="painel cheio lista" id="album" hidden>
+    <div class="topo"><button class="chapa claro" data-ir="menu">Voltar</button><h2>Achados</h2><span id="album-conta"></span></div>
+    <p>Todo carro traz 3 coisas perdidas na lama. Ninguém volta pra buscar.</p>
+    <ul id="album-lista"></ul>
+    <p id="lavados"></p>
+  </section>
+
+  <!-- disputa ao vivo -->
+  <section class="painel cheio" id="duelo" hidden>
+    <h2>Contra um amigo</h2>
+    <div id="duelo-entrada">
+      <p>Cada um no seu celular, os dois lavando ao mesmo tempo. Todo mundo usa a lavadora básica.</p>
+      <label class="campo">Seu nome<input id="duelo-nome" maxlength="14" autocomplete="off" placeholder="Como te chamam"></label>
+      <fieldset class="formatos"><legend>O que vale</legend>
+        <label><input type="radio" name="formato" value="corrida" checked><span>1 carro<small>Quem termina primeiro</small></span></label>
+        <label><input type="radio" name="formato" value="tempo"><span>3 minutos<small>Quem lava mais carros</small></span></label>
+      </fieldset>
+      <button class="troca-sensor" aria-pressed="false"><span>Andar com o celular<small>Dá a volta no carro com o corpo</small></span><b>Desligado</b></button>
+      <button class="botao vermelho" id="btn-criar">Criar sala</button>
+      <p class="ou">ou entra na sala do amigo</p>
+      <div class="dupla igual"><input id="duelo-codigo" class="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Código da sala" placeholder="ABCD"><button class="botao claro" id="btn-entrar">Entrar</button></div>
+      <p id="duelo-erro" role="status"></p>
+      <button class="link" data-ir="menu">Voltar</button>
+    </div>
+    <div id="duelo-sala" hidden>
+      <p>Código da sala</p><output id="codigo-grande"></output>
+      <p id="sala-modo"></p>
+      <div class="versus"><span id="sala-eu"></span><b>x</b><span id="sala-outro"></span></div>
+      <p id="sala-aviso" role="status"></p>
+      <ul class="passos"><li>Ache uns 2 m livres pra cada lado</li><li>Tire móvel, fio e bicho do caminho</li><li>Depois do botão, são 10 segundos até a largada</li></ul>
+      <button class="botao vermelho" id="btn-pronto" disabled>Tô no meu espaço</button>
+      <button class="botao claro so-ar" id="btn-pronto-ar">Pôr o carro no chão e jogar andando</button>
+      <button class="botao azul" id="btn-convite">Mandar convite</button>
+      <button class="link" id="btn-sair-sala">Sair da sala</button>
+    </div>
+  </section>
+  <section class="painel" id="fim-duelo" hidden><div class="base">
+    <article class="comanda paga"><h2 id="duelo-titulo"></h2><p class="nome" id="duelo-placar"></p><p id="duelo-premio"></p></article>
+    <button class="botao vermelho" id="btn-revanche">Revanche</button><button class="botao claro" id="btn-duelo-menu">Voltar ao menu</button>
+  </div></section>
+
+  <!-- 3. pôr o carro no chão (só andando) -->
+  <section class="painel" id="posicionar" hidden>
+    <div class="base">
+      <p class="nome" id="posicionar-dica">Aponta pro chão e mexe devagar.</p>
+      <p>Área livre: <span id="posicionar-espaco"></span></p>
+      <div class="dupla"><button class="botao claro" id="btn-girar">Girar</button><button class="botao vermelho" id="btn-aqui" disabled>Pôr o carro aqui</button></div>
+    </div>
+  </section>
+
+  <!-- placar: relógio, pista da corrida e mapa do carro -->
+  <header id="placar" hidden>
+    <output id="tempo">0:00</output>
+    <div id="pista">
+      <svg id="carro-rival" class="carrinho rival" viewBox="0 0 40 22" hidden><path d="M3 12c0-3 3-4 7-5l5-5h12l6 6c4 1 5 2 5 5v4H3z"/><circle cx="11" cy="17" r="4"/><circle cx="30" cy="17" r="4"/></svg>
+      <svg class="carrinho voce" viewBox="0 0 40 22"><path d="M3 12c0-3 3-4 7-5l5-5h12l6 6c4 1 5 2 5 5v4H3z"/><circle cx="11" cy="17" r="4"/><circle cx="30" cy="17" r="4"/></svg>
+      <span id="nome-rival"></span>
+    </div>
+    <button class="redondo pequeno" id="btn-pausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  </header>
+  <svg id="mapa" viewBox="0 0 80 146" role="img" aria-label="Partes do carro que já estão limpas" hidden>
+    <g id="parte-6"><rect x="13" y="27" width="7" height="17" rx="3"/><rect x="60" y="27" width="7" height="17" rx="3"/><rect x="13" y="81" width="7" height="17" rx="3"/><rect x="60" y="81" width="7" height="17" rx="3"/></g>
+    <path id="parte-3" d="M20 24c1-7 9-10 20-10s19 3 20 10z"/>
+    <path id="parte-2" d="M30 27h20v72H30z"/>
+    <path id="parte-0" d="M20 27h8v72h-8z"/>
+    <path id="parte-1" d="M52 27h8v72h-8z"/>
+    <path id="parte-4" d="M20 102h40c0 6-7 8-20 8s-20-2-20-8z"/>
+    <path class="vidro" d="M31 43h18l-2 9H33zM33 81h14l2 8H31z"/>
+    <g id="lado"><path d="M18 131c1-3 6-4 11-5l5-5h13l7 6c5 1 9 2 9 5v2H18z"/></g><path id="parte-5" d="M16 135h48v6H16z"/>
+    <g id="voce"><circle r="6"/></g>
+  </svg>
+  <p id="placar-duelo" hidden></p>
+  <div id="acoes" hidden>
+    <button class="redondo medio" id="btn-elevador"><svg viewBox="0 0 24 24"><path d="M12 3 5 10h4v5h6v-5h4zM4 18h16v3H4z"/></svg><span>Levantar</span></button>
+    <button class="redondo medio" id="btn-capo"><svg viewBox="0 0 24 24"><path d="M3 15h18v4H3zM5 13 17 3l2 2.400L9 13z"/></svg><span>Capô</span></button>
+  </div>
+  <div id="laudo" hidden></div>
+  <p id="dica" role="status" hidden></p>
+  <p id="recado" role="status" hidden></p>
+  <p id="contagem" hidden></p>
+  <div id="mira" aria-hidden="true"></div>
+
+  <!-- botões do jogo -->
+  <div id="controles" hidden>
+    <button class="redondo volta" id="btn-esq" aria-label="Andar para a esquerda"><svg viewBox="0 0 24 24"><path d="M15.500 4 7 12l8.500 8" class="traco"/></svg></button>
+    <button class="redondo espiar" id="btn-espiar" aria-label="Ver a sala"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Sala</span></button>
+    <button class="redondo amarelo" id="btn-achar"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6" class="traco"/><path d="m15 15 5.500 5.500" class="traco"/></svg><span>Ver sujeira</span></button>
+    <button class="redondo" id="btn-turbo"><svg viewBox="0 0 24 24"><path d="M13.500 2 5 13.500h5.500L9.500 22 19 9.500h-6z"/></svg><span>Turbo</span></button>
+    <button class="redondo usar" id="btn-usar"><svg viewBox="0 0 24 24"><path d="M12 2.500c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10.500 8 7.500 12 2.500z"/></svg><span>Segura</span></button>
+    <button class="redondo volta" id="btn-dir" aria-label="Andar para a direita"><svg viewBox="0 0 24 24"><path d="m8.500 4 8.500 8-8.500 8" class="traco"/></svg></button>
+  </div>
+
+  <!-- o sensor de giro não respondeu -->
+  <section class="painel cheio" id="sem-sensor" hidden>
+    <h2>O sensor não respondeu</h2>
+    <p>O app do Claude não deixa o jogo usar o sensor de movimento. No navegador do celular dá:</p>
+    <ol><li>Toque em Compartilhar e copie o link do jogo</li><li>Abra o link no Chrome, com a sua conta do Claude</li><li>Ligue "Andar com o celular" e aceite a permissão</li></ol>
+    <p>Se já está no Chrome, veja se os sensores de movimento estão liberados nas configurações do site.</p>
+    <button class="botao vermelho" id="btn-sem-sensor">Entendi</button>
+  </section>
+
+  <!-- pausa -->
+  <section class="painel" id="pausa" hidden><div class="base">
+    <h2>Pausa pro café</h2>
+    <button class="botao vermelho" id="btn-voltar">Continuar</button>
+    <button class="botao claro" id="btn-som">Desligar o som</button>
+    <button class="link" id="btn-sair">Largar esse carro</button>
+  </div></section>
+
+  <!-- 4. resultado -->
+  <section class="painel" id="fim" hidden><div class="base">
+    <article class="comanda paga">
+      <h2 id="fim-titulo"></h2>
+      <div id="fim-estrelas" role="img"><svg viewBox="0 0 78 24"><path d="m13 2 3.200 7 7.600.700-5.700 5 1.700 7.500L13 18.300l-6.800 3.900 1.700-7.500-5.700-5L9.800 9z"/><path d="m39 2 3.200 7 7.600.700-5.700 5 1.700 7.500-6.800-3.900-6.800 3.900 1.700-7.500-5.700-5 7.600-.700z"/><path d="m65 2 3.200 7 7.600.700-5.700 5 1.700 7.500-6.800-3.900-6.800 3.900 1.700-7.500-5.700-5 7.600-.700z"/></svg></div>
+      <div id="antes-depois" hidden><img id="foto-depois" alt="Carro limpo"><img id="foto-antes" alt="Carro sujo"><i></i><input type="range" id="faixa" min="0" max="100" value="50" aria-label="Arraste para comparar antes e depois"></div>
+      <dl><dt>Tempo</dt><dd id="fim-tempo"></dd></dl>
+      <dl id="fim-conta" class="miudo"></dl>
+      <dl><dt>Recebido</dt><dd id="fim-pago"></dd></dl>
+      <p id="fim-nota"></p>
+    </article>
+    <button class="botao vermelho" id="btn-passar">Passar pro amigo bater</button>
+    <button class="botao claro" id="btn-proximo">Próximo carro</button>
+    <button class="link" id="btn-fim-menu">Voltar ao menu</button>
+  </div></section>
+
+  <!-- 5. créditos -->
+  <section class="painel cheio" id="creditos" hidden>
+    <h2>Créditos</h2>
+    <p><b>Criação e ideia</b><br>Pedro</p>
+    <p><b>Carros, prédios, objetos e bonecos 3D</b><br>Kay Lousberg, a artista por trás da KayKit<br>City Builder Bits, Restaurant Bits e Adventurers, licença CC0<br><a href="https://www.kaylousberg.com" target="_blank" rel="noopener">www.kaylousberg.com</a></p>
+    <p><b>Motor 3D</b><br>Three.js, licença MIT</p>
+    <p><b>Letras</b><br>Chango (Fontstage) e Barlow (Jeremy Tribby), licença OFL</p>
+    <p><b>Programação e música</b><br>Feitas com o Claude, da Anthropic</p>
+    <button class="botao vermelho" data-ir="menu">Voltar</button>
+  </section>
+</div>
+<script>navigator.serviceWorker?.register('sw.js').catch(() => {});</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
