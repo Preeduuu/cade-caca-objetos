@@ -27,7 +27,7 @@ async function garante(id) { if (!MAPAS[id].pacote) return true; const t = setTi
 let falas = null, cutuco = -1e9;
 function areaFala() { // onde pode aparecer balão, quantos por vez e de quanto em quanto tempo. No jogo é bem mais raro.
   const v = motor.visoes[0]; if (P) return { x0: 0, x1: innerWidth, y0: 66, y1: innerHeight - v.margem, max: 1, jogo: true, pausa: 9, entre: [18, 32], guarda: P.modo === 'galera' ? [alvoG()].filter(Boolean) : P.modo === 'semfim' ? P.jog[0].janela : P.jog[0].missao };
-  const l = $('logo').getBoundingClientRect(), b = document.querySelector('.base').getBoundingClientRect(), lado = b.width < innerWidth * .8; return { x0: lado ? b.right : 0, x1: innerWidth, y0: lado ? 66 : l.bottom - 6, y1: lado ? innerHeight : b.top, max: lado ? 2 : 1, pausa: 1.2, entre: [4, 8], guarda: [] };
+  const b = document.querySelector('.base').getBoundingClientRect(), lado = b.width < innerWidth * .8; return { x0: lado ? b.right : 0, x1: innerWidth, y0: 66, y1: lado ? innerHeight : b.top, max: lado ? 2 : 1, pausa: 1.2, entre: [4, 8], guarda: [] };
 }
 function cutuca(x, y) { // no menu, todo mundo foge do dedo (ou do mouse, só de chegar perto)
   if (P || !motor || !$('folha').hidden || $('menu').hidden) return; const n = performance.now(), v = motor.visoes[0]; if (n - cutuco < 130 || x < v.x || y > v.y + v.h) return; cutuco = n; const p = v.chao(x, y); motor.vida.corram(...p, 2.6); falas.diz('dedo', areaFala(), p, 4);
@@ -71,7 +71,7 @@ prog.aoMudar(d => { if (!$('menu').hidden) pinta(); rede.grava(d); });
 function menu() {
   encerra(); fecha(); $('jogo').hidden = true; $('jogo').innerHTML = ''; $('menu').hidden = false; mostraMapa(mapaI); espia(); if (prog.d.devolvido) { aviso('A Praia agora é grátis: devolvi suas 300 moedas'); prog.d.devolvido = 0; prog.salva(); } const pr = prog.presente(); if (pr && prog.d.achados > 0) setTimeout(() => { if (!$('menu').hidden && $('folha').hidden) presente(); }, 500);
 }
-// Até no menu tem alguém escondido: um objeto espia atrás do letreiro e paga 5 moedas por dia a quem perceber.
+// Até no menu tem alguém escondido: um objeto espia por trás do painel e paga 5 moedas por dia a quem perceber.
 function espia() { const b = $('espia'), pagou = prog.d.espia === hoje(); b.className = ''; b.innerHTML = `<img alt="" src="${foto(ITENS[(Math.random() * ITENS.length) | 0][0])}">`; b.onclick = () => { b.className = 'foi'; som('achou', 3); if (!pagou && prog.d.espia !== hoje()) { prog.d.espia = hoje(); prog.d.moedas += 5; prog.salva(); aviso('Achou o penetra do dia! +5 moedas'); } setTimeout(espia, 900); }; }
 let pedido = 0; async function mostraMapa(i) { mapaI = (i + IDS.length) % IDS.length; pinta(); const n = ++pedido; if (MAPAS[IDS[mapaI]].pacote) { if (!await garante(IDS[mapaI])) return; if (n !== pedido || P || $('menu').hidden) return; } musica(IDS[mapaI]); const v = new Visao(); motor.visoes = [v]; motor.mapa(IDS[mapaI]); v.lim = motor.lim; motor.limpaItens(); motor.vida.monta(6, 1); arruma(); v.zoom = v.min * (v.w < 600 ? 1.9 : 1.3); v.passeia = true; pinta(); }
 $('mAnt').onclick = () => { som('toque'); mostraMapa(mapaI - 1); }; $('mProx').onclick = () => { som('toque'); mostraMapa(mapaI + 1); };

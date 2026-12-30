@@ -31,9 +31,10 @@ svg{width:22px;height:22px;flex:none;display:block}h1,h2,h3,p{margin:0}b{font-we
 .perfil,.pilula,.topo .redondo,.placa,.rival,.hud .redondo{background:#fff;box-shadow:var(--sombra)}
 .perfil{display:flex;align-items:center;gap:7px;height:44px;border-radius:22px;padding:0 14px 0 4px;font-size:16px}
 .pilula{display:flex;align-items:center;gap:6px;height:44px;border-radius:22px;padding:0 14px 0 10px;font-size:17px;font-weight:800}.topo .redondo{border-radius:50%}
-#logo{position:relative;width:min(46vw,220px);margin:10px auto 0;line-height:0;pointer-events:none}#logo>svg{height:auto;width:100%;position:relative;z-index:1}
-#espia{position:absolute;right:24%;top:-10%;width:22%;aspect-ratio:1;rotate:10deg;transition:translate .35s;pointer-events:auto}#espia img{width:100%;height:100%;object-fit:contain}#espia.foi{translate:10px 90%}
-.base{margin-top:auto;background:#fff;border-radius:28px 28px 0 0;padding:14px max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:grid;gap:12px}
+#logo{line-height:0}#logo>svg{display:block;width:auto;height:46px;margin-inline:auto}
+/* o penetra do dia espia por trás da beira do painel */
+#espia{position:absolute;z-index:-1;right:26px;top:-34px;width:52px!important;height:52px;margin:0!important;rotate:10deg;transition:translate .35s}#espia img{width:100%;height:100%;object-fit:contain}#espia.foi{translate:0 42px}
+.base{position:relative;margin-top:auto;background:#fff;border-radius:28px 28px 0 0;padding:14px max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:grid;gap:12px}
 .base>*{width:100%;max-width:440px;margin-inline:auto}
 .mapas{display:flex;align-items:center;gap:6px}.mapas .redondo{color:var(--suave);background:none}.mapaNome{flex:1;text-align:center;font-size:21px;font-weight:800;line-height:1.1}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -95,12 +96,12 @@ input{width:100%;font:600 17px Baloo;padding:9px 14px;border:2px solid #d8deea;b
 /* ===== Tamanhos de tela =====
    Em pé: mapa em cima, folha branca embaixo. Deitado ou no PC: um cartão flutua à esquerda e o mapa ocupa tudo. */
 @media(max-aspect-ratio:1/1){
-  @media(max-height:600px){#logo{width:140px;margin-top:4px}.base{gap:8px;padding-top:8px}.bt.grande{min-height:50px;font-size:23px}.base .duo .bt{min-height:42px}nav img{width:28px;height:28px}}
-  @media(min-width:700px) and (min-height:900px){#logo{width:300px}.base{gap:18px;padding-block:24px 18px}.base>*{max-width:560px}.bt.grande{min-height:78px;font-size:34px}.base .duo .bt{min-height:62px;font-size:22px}.mapaNome{font-size:28px}nav button{font-size:18px}nav img{width:48px;height:48px}.cartao{max-width:520px}.cartao.larga{max-width:640px}.ficha{width:84px;font-size:14.500px}.ficha img{width:60px;height:60px}.ficha.ok::after{top:16px}}
+  @media(max-height:600px){#logo>svg{height:34px}.base{gap:8px;padding-top:8px}.bt.grande{min-height:50px;font-size:23px}.base .duo .bt{min-height:42px}nav img{width:28px;height:28px}}
+  @media(min-width:700px) and (min-height:900px){#logo>svg{height:72px}.base{gap:18px;padding-block:24px 18px}.base>*{max-width:560px}.bt.grande{min-height:78px;font-size:34px}.base .duo .bt{min-height:62px;font-size:22px}.mapaNome{font-size:28px}nav button{font-size:18px}nav img{width:48px;height:48px}.cartao{max-width:520px}.cartao.larga{max-width:640px}.ficha{width:84px;font-size:14.500px}.ficha img{width:60px;height:60px}.ficha.ok::after{top:16px}}
 }
 @media(min-aspect-ratio:1/1) and (min-width:560px){
   #menu{--l:calc(clamp(12px,2.4vw,40px) + env(safe-area-inset-left));display:grid;grid-template:auto 1fr/clamp(270px,27vw,390px) 1fr;column-gap:10px;padding:clamp(8px,2.6vh,28px) 0 clamp(8px,3vh,36px) var(--l)}
-  #logo{grid-area:1/1;width:min(68%,38vh,270px);margin:0 0 0 4px;align-self:start}
+  #logo>svg{height:clamp(28px,7vh,60px)}
   .topo{grid-area:1/2;align-self:start;justify-content:flex-end;padding-left:0}.topo .esp{display:none}.perfil{order:-1}
   .base{grid-area:2/1;align-self:end;margin:0;border-radius:26px;box-shadow:0 6px 30px #1d244040;padding:clamp(8px,2.2vh,20px) clamp(14px,1.5vw,22px) clamp(6px,1.8vh,16px);gap:clamp(6px,1.8vh,16px)}
   .bt.grande{min-height:clamp(44px,9vh,72px);font-size:clamp(22px,4vh,31px)}.base .duo .bt{min-height:clamp(38px,6.6vh,54px);font-size:clamp(16px,2.5vh,19px)}.mapas .redondo{height:clamp(32px,5.6vh,44px)}nav img{width:clamp(26px,5vh,42px);height:clamp(26px,5vh,42px)}
