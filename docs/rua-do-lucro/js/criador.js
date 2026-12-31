@@ -22,6 +22,8 @@ const Criador = {
 
   /* ---------- câmera e giro ---------- */
   quadro(dt, t) { const p = Jogo.p, face = !['geral','corpo','roupa'].includes(this.aba) && S.look.c, cab = Corpo.vivo?.ok ? Corpo.vivo.J[5][1] : 1.55; this.zoom += ((face ? 1 : 0)-this.zoom)*Math.min(1, dt*6); const k = this.zoom, y0 = chao(p.x,p.z); p.v = 0; p.y = y0; p.look = S.look; p.foco = 1; if (!this.pega) this.giro *= 1-Math.min(1, dt*(performance.now()-(this.solto||0) > 4000 ? 1.5 : 0));  const dz = mist(2.75,.78,k), y = mist(1.25, cab+.09, k), a = mist(.93, cab+.05, k), o = dz*Math.tan(cam.fov*Math.PI/360)*cam.aspect*Math.min(.6, $('criar').offsetWidth/Tela.w); p.r = this.giro+Math.atan2(o, dz)+Math.sin(t*.6)*mist(.2,.1,k); cam.position.set(p.x+o, y0+y, p.z+dz); cam.lookAt(p.x+o, y0+a, p.z); },
+  /* luz de estúdio: vem da frente, para nenhum prédio fazer sombra no rosto */
+  luz(p) { sol.target.position.set(p.x, 0, p.z); sol.position.set(p.x+22, 62, p.z+58); sol.color.set('#fff4e4'); sol.intensity = 3.3; ambiente.intensity = 2.5; ambiente.color.set('#eaf1fa'); },
   toques() { const cv = $('tela'); cv.addEventListener('pointerdown', e => { if (Jogo.criando) this.pega = {id:e.pointerId, x:Tela.ponto(e).x}; }); addEventListener('pointermove', e => { const g = this.pega; if (!g || g.id !== e.pointerId) return; const x = Tela.ponto(e).x; this.giro += (x-g.x)*.011; g.x = x; }); for (const n of ['pointerup','pointercancel']) addEventListener(n, () => { if (this.pega) { this.pega = null; this.solto = performance.now(); this.giro = Math.atan2(Math.sin(this.giro), Math.cos(this.giro)); } });
     document.addEventListener('input', e => { const k = e.target.dataset?.aj; if (k) this.muda({[k]:+e.target.value/30}); }); },
 
