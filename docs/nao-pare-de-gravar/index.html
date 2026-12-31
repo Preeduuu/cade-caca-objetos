@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Jogo de terror em 3D para celular, de esconde-esconde: as vítimas jogam com o celular em pé, como se fosse a câmera gravando, e o monstro joga com o celular deitado. Dois mapas realistas, robôs, partidas online com amigos e modo história.">
 <meta name="description" content="Terror de esconde-esconde: as vítimas filmam com o celular em pé, o monstro caça com ele deitado.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png"><link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#050506"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone192.png"><link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#050506"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="css/estilo.css">
 <script type="importmap">{"imports":{"three":"./libs/three.module.min.js"}}</script>
 </head>
@@ -37,6 +37,7 @@
   <div id="cortina"><p></p></div>
 </div>
 <script>
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__convite = e; }); // o convite de instalar pode chegar antes do jogo
 // Se algo quebrar antes de o jogo abrir, mostra o motivo em vez de tela preta.
 function algoErrado(m) { if (window.__jogo && window.__jogo.pronto) return; const t = document.getElementById('telas'); if (t.dataset.erro) return; t.dataset.erro = 1; const a = document.getElementById('app'); a.style.width = '100vw'; a.style.height = '100vh'; const sem3d = /webgl/i.test(m); t.innerHTML = '<div class="tela carrega"><p></p><small style="max-width:30ch;opacity:.7"></small></div>'; t.querySelector('p').textContent = sem3d ? 'Esse navegador está sem o 3D. Abre no Chrome ou no Safari.' : 'A fita enroscou. Fecha e abre de novo.'; t.querySelector('small').textContent = 'Se repetir, manda um print disto: ' + String(m).slice(0, 160); }
 addEventListener('error', (e) => algoErrado(e.message || 'não baixou ' + (e.target && (e.target.src || e.target.href) || ''))); addEventListener('unhandledrejection', (e) => algoErrado(e.reason && e.reason.message || e.reason));

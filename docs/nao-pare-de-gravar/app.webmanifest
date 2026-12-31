@@ -1,1 +1,20 @@
-{"name":"Não Pare de Gravar","short_name":"Não Pare","start_url":"./","display":"fullscreen","background_color":"#050506","theme_color":"#050506","icons":[{"src":"icone.png","sizes":"512x512","type":"image/png"}]}
+{
+  "id": "/cade-caca-objetos/nao-pare-de-gravar/",
+  "name": "Não Pare de Gravar",
+  "short_name": "Não Pare",
+  "description": "Terror de esconde-esconde com as lendas do Maranhão. As vítimas filmam, o monstro caça.",
+  "lang": "pt-BR",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#050506",
+  "theme_color": "#050506",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icone192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone512m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
