@@ -59,7 +59,7 @@ class Malha {
     for (const f of F) { const nn = new T.Vector3(...f[4]).applyMatrix3(_n), a = f[5]*esc, e = f[6]*esc, topo = f[4][1] && fach, uv = topo ? [[0,0],[0,0],[0,0],[0,0]] : [[0,0],[a,0],[a,e],[0,e]]; for (const k of [0,1,2,0,2,3]) { _v.set(...f[k]).applyMatrix4(_m); b.p.push(_v.x,_v.y,_v.z); b.n.push(nn.x,nn.y,nn.z); b.c.push(_c.r,_c.g,_c.b); b.u.push(...uv[k]); } } return this; }
   f(tipo, x, y, z, w, h, d, cor, mat = 'liso', rx = 0, ry = 0, rz = 0) { return this._põe(GEO[tipo], mat, cor, new T.Matrix4().compose(V3(x,y,z), new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)), V3(w,h,d))); }
   /* objeto pronto da pasta obj */
-  obj(n, x, y, z, ry = 0, e = 1, cor) { Obj.por(n, new T.Matrix4().multiplyMatrices(this.pilha.at(-1), new T.Matrix4().compose(V3(x,y,z), new T.Quaternion().setFromEuler(new T.Euler(0,ry,0)), V3(e,e,e))), this.tag, cor); return this; }
+  obj(n, x, y, z, ry = 0, e = 1, cor) { if (!this.tag && y > 0 && y < .05 && this.pilha.length === 1) y = Math.max(y, chao(x,z)); Obj.por(n, new T.Matrix4().multiplyMatrices(this.pilha.at(-1), new T.Matrix4().compose(V3(x,y,z), new T.Quaternion().setFromEuler(new T.Euler(0,ry,0)), V3(e,e,e))), this.tag, cor); return this; }
   cil(x, y, z, r, h, cor, mat) { return this.f('cil', x, y+h/2, z, r*2, h, r*2, cor, mat); }
   fim(sombra = true) { const G = new T.Group(); for (const k in this.g) { const b = this.g[k], q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(b.p,3)); q.setAttribute('normal', new T.Float32BufferAttribute(b.n,3)); q.setAttribute('color', new T.Float32BufferAttribute(b.c,3)); q.setAttribute('uv', new T.Float32BufferAttribute(b.u,2));
       const m = new T.Mesh(q, MAT[k]); m.castShadow = sombra && k !== 'vidro' && k !== 'brilho'; m.receiveShadow = k !== 'brilho'; m.userData.meu = true; G.add(m); } return G; }
@@ -114,19 +114,22 @@ function arvore(m, x, z, s = 1, tipo = 1) { const r = semente(x * 31 + z); if (t
 const LOTES = []; [-90].forEach(z0 => { for (let i=0;i<5;i++) LOTES.push({x:-112+i*56, z:z0-34, r:0}); for (let i=0;i<5;i++) LOTES.push({x:-112+i*56, z:z0+34, r:Math.PI}); });
 const LOTE_W = 46, LOTE_D = 46;
 const noLote = (i, x, z) => { const l = LOTES[i], s = l.r ? -1 : 1; return [l.x + s*x, l.z + s*z]; };
+/* altura do chão em cada lugar: calçada, rua, piso da loja */
+const CHAO = []; const chaoRet = (x,z,w,d,h) => CHAO.push([x-w/2,x+w/2,z-d/2,z+d/2,h]);
+function chao(x, z) { let h = -.1; for (const c of CHAO) if (c[4] > h && x > c[0] && x < c[1] && z > c[2] && z < c[3]) h = c[4]; if (x*x+(z-14)*(z-14) < 30 && h < .1) h = .1; for (let i = 0; i < 10; i++) { const l = LOTES[i], s = l.r ? -1 : 1, a = (x-l.x)*s, b = (z-l.z)*s; if (Math.abs(a) < 23 && Math.abs(b) < 23) { h = Math.max(h,.04); if (Lotes.v[i]?.e?.b[0] && Math.abs(a) < 21 && b > -19 && (b < 10 || Math.abs(a) < 4 && b < 20.5)) h = .1; break; } } return h; }
 const PUBL = {}; /* prédios de serviço: posição da porta */
 const ORDEM_PUBL = ['hotel','clinica','restaurante','mercado','roupas','academia','posto','concessionaria','prefeitura','corretora','estudio','usina'];
 const PONTOS = {porto:[182,-52], casa:[-128,62], centro:[0,14], praia:[40,88]};
 function ruas(m) {
-  const via = (x, z, w, d) => { m.cx(x, -.18, z, w, .2, d, '#4a4d52', 'asfalto', .09); };
+  const via = (x, z, w, d) => { chaoRet(x,z,w,d,.02); m.cx(x, -.18, z, w, .2, d, '#4a4d52', 'asfalto', .09); };
   via(0,-90,336,14); via(0,0,336,14); via(0,70,336,14); via(-161,-10,14,146); via(161,-10,14,146); via(0,35,12,56); via(182,-90,40,12);
   const fx = '#e9e4d2'; for (let x=-148;x<150;x+=8) for (const z of [-90,0,70]) if (Math.abs(x) > 8 || z === -90) m.cx(x,.022,z,3.6,.012,.18,z?'#f0c542':fx); for (let z=-78;z<60;z+=8) for (const x of [-161,161]) if (Math.abs(z)>8) m.cx(x,.022,z,.18,.012,3.6,'#f0c542');
   for (const [x,z,v] of [[-151,0,1],[151,0,1],[-151,-90,1],[151,-90,1],[9,0,1],[-9,0,1],[0,9,0],[0,61,0],[-151,70,1],[151,70,1]]) for (let k=-5;k<=5;k+=1.25) v ? m.cx(x,.026,z+k,2.6,.012,.6,'#f4f4f0') : m.cx(x+k,.026,z,.6,.012,2.6,'#f4f4f0');
-  const cal = (x,z,w,d) => { m.cx(x,-.1,z,w,.24,d,'#c9c6bf','piso',.5); };
+  const cal = (x,z,w,d) => { chaoRet(x,z,w,d,.14); m.cx(x,-.1,z,w,.24,d,'#c9c6bf','piso',.5); };
   cal(0,-99,304,4); cal(0,-81,304,4); cal(0,-9.5,304,5); cal(-79,9.5,146,5); cal(79,9.5,146,5); cal(-79,61,146,4); cal(79,61,146,4); cal(0,79.5,304,5); for (const s of [-1,1]) { cal(s*152,-45,4,68); cal(s*152,35,4,48); cal(s*8,35,4,46); cal(s*170,-10,4,140); }
 }
 function predioServico(m, k, x, z, r) { const t = TIPOS[k] || {cor:0xb08a4a, nome:'Prefeitura'}, c = '#' + t.cor.toString(16).padStart(6,'0'); m.em(x, 0, z, r);
-  m.cx(0,-.05,0,34,.14,22,'#d8d5cd','piso',.5);
+  m.cx(0,-.05,0,34,.14,22,'#d8d5cd','piso',.5); chaoRet(x,z,34,22,.09); if (k === 'prefeitura') chaoRet(x,z+(r?-5:5),14,2,.4);
   if (k === 'posto') { m.cx(0,5,3,24,.7,11,'#f7f7f5'); m.cx(0,5.05,8.55,24.1,.6,.1,c,'brilho'); m.cx(0,4.95,3,22,.06,9,'#fff8e0','brilho'); for (const X of [-8,8]) { m.cx(X,0,3,.6,5,.6,'#e9edf0'); } for (const X of [-6,0,6]) { m.em(X,0,3); MOVEL.bomba(m,c); m.sai(); colisor(x+(r?-X:X), z+(r?-3:3), 2.2, 1.2, 2); } m.cx(0,0,-6.5,22,4,7,'#f1efe9','reboco'); m.cx(0,.3,-2.95,18,2.9,.1,'#8fb8cc','espelho'); m.cx(0,4,-6.5,22.6,.5,7.6,c); }
   else if (k === 'prefeitura') { m.cx(0,0,-3,28,.8,15,'#d9d2c4','reboco'); m.cx(0,.8,-5,25,8,10,'#efe6d2','fachC',.14); for (let i=0;i<6;i++) { m.cil(-10+i*4,.8,2.4,.5,6.6,'#f7f2e6','reboco'); } m.cx(0,7.4,.6,26,1,5,'#e6dcc6','reboco'); m._põe(new T.CylinderGeometry(.1,15,3.4,4,1),'reboco','#d9caa9',new T.Matrix4().makeRotationY(Math.PI/4).premultiply(new T.Matrix4().makeScale(1.22,1,.36)).setPosition(0,10.1,-2)); m.f('esf',0,11,-5,6,6,6,'#2f7f78','metal'); m.cil(0,13.5,-5,.12,4,'#e0b23a','metal'); m.cx(0,0,5,14,.4,2,'#d9d2c4'); }
   else if (k === 'usina') { m.cx(-5,0,-4,20,7,11,'#e3e6e4','tijolo',.5); m.cx(-5,7,-4,20.6,.6,11.6,c); m.cx(-5,.4,1.55,14,4.4,.12,'#8fb8cc','espelho'); for (const X of [9,13.5]) { m.f('tronco',X,6,-5,5,12,5,'#d5d9d6','reboco'); m.f('anel',X,11.6,-5,3.6,3.6,3,c,'liso',Math.PI/2); } for (const X of [8,13]) { m.em(X,0,3); MOVEL.trafo(m,c); m.sai(); } }
@@ -153,7 +156,7 @@ function criarCidade() { const m = new Malha();
   /* linha do horizonte */
   for (let i=0;i<64;i++) { const lado = i % 3, x = lado===0 ? -215-r()*110 : lado===1 ? 222+r()*110 : -300+r()*600, z = lado===2 ? -205-r()*70 : -190+r()*235, w=14+r()*14, h=16+r()*(lado===2?70:48), f=['fachA','fachB','fachC'][r()*3|0]; m.cx(x,0,z,w,h,w*.8,cores[r()*7|0],f,.07); if (i%8===0) m.obj('glass_skyscraper_tower',x+24,0,z-8,r()*6,.3+r()*.14); if (i%8===4) m.obj('modern_office_skyscraper',x-20,0,z-6,r()*6,.3+r()*.12); if (r()<.4) m.cx(x,h,z,w*.6,6,w*.5,'#aab2ba','reboco'); }
   /* porto */
-  m.cx(196,-.05,-42,48,.12,66,'#9aa0a5','reboco',.2); m.obj('industrial_metal_warehouse',206,0,-52,-Math.PI/2,.72); colisor(206,-52,22,29,9); m.obj('container_truck',184,0,-20,.2); colisor(184,-20,3.4,13,5); m.obj('forklift',188,.05,-62,-1.2); for (const [x,z] of [[186,-66],[188.5,-67],[186,-38]]) m.obj('wooden_pallet',x,.05,z,x,1.2); for (const z of [-60,-56,-48,-44]) m.obj('traffic_cone',179,.05,z); const ct=['#b5472f','#2f6f9f','#d9a02b','#3b7d4f']; for (let i=0;i<12;i++) { const x=196+(i%4)*7, z=-22+(i%3)*4, y=i>8?2.6:0; m.cx(x,y,z,6.2,2.5,2.5,ct[r()*4|0],'pintura'); for(let k=-2;k<3;k++) m.cx(x+k*1.2,y+.1,z+1.27,.1,2.3,.04,'#0002' && '#6d3527'); if(!y) colisor(x,z,6.2,2.5,3); }
+  m.cx(196,-.05,-42,48,.12,66,'#9aa0a5','reboco',.2); chaoRet(196,-42,48,66,.07); chaoRet(0,93,700,26,-.05); m.obj('industrial_metal_warehouse',206,0,-52,-Math.PI/2,.72); colisor(206,-52,22,29,9); m.obj('container_truck',184,0,-20,.2); colisor(184,-20,3.4,13,5); m.obj('forklift',188,.05,-62,-1.2); for (const [x,z] of [[186,-66],[188.5,-67],[186,-38]]) m.obj('wooden_pallet',x,.05,z,x,1.2); for (const z of [-60,-56,-48,-44]) m.obj('traffic_cone',179,.05,z); const ct=['#b5472f','#2f6f9f','#d9a02b','#3b7d4f']; for (let i=0;i<12;i++) { const x=196+(i%4)*7, z=-22+(i%3)*4, y=i>8?2.6:0; m.cx(x,y,z,6.2,2.5,2.5,ct[r()*4|0],'pintura'); for(let k=-2;k<3;k++) m.cx(x+k*1.2,y+.1,z+1.27,.1,2.3,.04,'#0002' && '#6d3527'); if(!y) colisor(x,z,6.2,2.5,3); }
   const pp = placa('Porto de Cargas', 11, 1.6, '#173247'); pp.position.set(194.6,8.2,-52); pp.rotation.y=-Math.PI/2; cena.add(pp);
   /* praça central e calçadão */
   m.cil(0,-.02,14,5.5,.12,'#d9cdb4','piso'); m.obj('stone_garden_fountain',0,.08,14,0,3); colisor(0,14,4,4,1.5);
