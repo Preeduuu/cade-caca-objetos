@@ -30,12 +30,16 @@ export const FANTASMA = { andar: 2.7, energia: 100, recupera: 5.5, derrubar: 34,
 export const QUIETO = 26;  // segundos parado até o celular da vítima vibrar e entregar o lugar
 
 export const MONSTROS = {
+  ana: { nome: 'Ana Jansen', mapa: 'rua', arquivo: 'ana', poder: 'Carruagem',
+    frase: 'Sexta-feira, meia-noite. Quem ouve os cascos fecha a janela. Vocês estão na rua.', dica: 'Carruagem: 9 segundos voando pelas ruas largas. Não cabe nos becos.' },
   manguda: { nome: 'A Manguda', mapa: 'casarao', arquivo: 'manguda', poder: 'Vulto',
     frase: 'No tempo dos lampiões, diziam que ela esvaziava as ruas de São Luís.', dica: 'Vulto: some no ar e anda mais rápido por 4 segundos. Não ataca enquanto está sumida.' },
   loira: { nome: 'A Loira do Banheiro', mapa: 'escola', arquivo: 'loira', poder: 'Espelho',
     frase: 'Três descargas, três chutes na porta. Ninguém devia ter feito a quarta.', dica: 'Espelho: entra num reflexo e sai perto de quem fez barulho por último.' },
 };
+export const VELA = { quantas: 4, dura: 28, volta: 45 }; // ilumina muito, mas vira osso e entrega onde você está
 export const MAPAS = {
+  rua: { nome: 'Rua Grande', lugar: 'Centro Histórico, sexta-feira', monstro: 'ana', ano: '1889', chuva: false, tempo: 480, provas: 10, meta: 7, pilhas: 12, armarios: 13, neblina: .021 },
   casarao: { nome: 'O Casarão', lugar: 'Centro Histórico, São Luís', monstro: 'manguda', ano: '1987', chuva: true },
   escola: { nome: 'O Colégio', lugar: 'Unidade fechada em 1994', monstro: 'loira', ano: '1994', chuva: false },
 };

@@ -31,7 +31,7 @@ export class Motor {
   constructor(tela) {
     this.r = new T.WebGLRenderer({ canvas: tela, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.r.toneMapping = T.NoToneMapping; this.r.outputColorSpace = T.LinearSRGBColorSpace; this.r.info.autoReset = true;
-    this.cena = new T.Scene(); this.cam = new T.PerspectiveCamera(70, 1, 0.05, 70);
+    this.cena = new T.Scene(); this.cam = new T.PerspectiveCamera(70, 1, 0.05, 130);
     this.alvo = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 0 });
     this.u = { cena: { value: this.alvo.texture }, tam: { value: new T.Vector2() }, t: { value: 0 }, expo: { value: 1 }, grao: { value: .1 }, vinheta: { value: .8 }, falha: { value: 0 }, noite: { value: 0 }, dor: { value: 0 }, fita: { value: 0 }, preto: { value: 0 }, sat: { value: 1 }, tinta: { value: new T.Vector3(1, 1, 1) } };
     this.pos = new T.Scene(); this.camPos = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);

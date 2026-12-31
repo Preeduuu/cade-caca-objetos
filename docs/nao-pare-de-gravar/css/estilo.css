@@ -137,3 +137,5 @@ input[type=range]{appearance:none;-webkit-appearance:none;background:none;height
 .deitado .conversa{z-index:3}.deitado .conversa:not([hidden])~.notas,.deitado #hud:has(.conversa:not([hidden])) :is(.legenda,.acao){visibility:hidden}
 #pergunta{position:absolute;inset:0;z-index:70;display:grid;place-items:center;padding:22px;background:#000a}#pergunta .folha{width:100%;max-width:360px;padding:34px 26px 22px}#pergunta .opc{margin-top:14px;gap:0 14px}#pergunta .opc button{min-width:104px}
 .semapp .soapp{display:none!important}.baixa{align-self:center;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;margin-top:8px;background:#0008;border-radius:999px;font-weight:600;font-size:15px;position:relative;z-index:1}.baixa svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.deitado .baixa{position:absolute;left:50%;top:calc(var(--sobe) + 52px);transform:translateX(-50%);margin:0}
+
+#mapas button{white-space:nowrap;padding-left:9px;padding-right:9px;font-size:15px}

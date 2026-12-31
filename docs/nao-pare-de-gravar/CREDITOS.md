@@ -14,4 +14,8 @@ Tudo aqui permite uso comercial. Onde a licença é MIT ou OFL, é preciso mante
 | Letras | Hanken Grotesk, Anton, Covered By Your Grace (Kimberly Geswein) | OFL 1.1 | |
 | Motor 3D | three.js | MIT | https://threejs.org |
 
+A carruagem, os cavalos, a cidade e os sons de casco, sino e vento foram feitos para este jogo. O relincho e as correntes vêm do Meta Open Sound.
+
+Ana Jansen existiu: foi comerciante em São Luís no século 19. O que aparece no jogo é a lenda da carruagem, não a vida dela, e as ruas são inventadas a partir do Centro Histórico.
+
 As lendas da Manguda e da Loira do Banheiro são tradição popular. Lívia, Damião, Marina, Dalva e os lugares das histórias são inventados.
