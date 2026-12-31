@@ -124,3 +124,7 @@ input[type=range]{appearance:none;-webkit-appearance:none;background:none;height
 .tres-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cartaz .tres-fotos img{height:128px}.cartaz .opc{margin-top:8px}.cartaz .caneta{margin-top:6px}
 .isca .fantasma .maos.vitima{display:block}.isca .fantasma .gravar,.isca .fantasma #b-lanterna{display:none}.isca .fantasma #b-msg{right:216px;bottom:calc(var(--desce) + 34px)}
 .cartaz .nota-mao{font:400 22px/1.15 Recado;margin-top:0}
+/* menus com o celular deitado: a cena ocupa tudo e os botões ficam na lateral */
+.deitado .tela.visor>*{max-width:none}.deitado .visor{background:linear-gradient(90deg,#0000 45%,#000b 72%,#000d);padding-inline:max(26px,env(safe-area-inset-left))}
+.deitado .visor .pe{position:absolute;right:max(26px,env(safe-area-inset-right));bottom:calc(var(--desce) + 14px);width:min(340px,46%);margin:0;max-width:none}.deitado .visor .alto{padding-right:0}.deitado .pe.esq h2{font-size:44px}.deitado .play{right:50%}
+.deitado .osd{background:#000a}.deitado .folha{padding-top:28px}.deitado .carrega p{max-width:30ch}

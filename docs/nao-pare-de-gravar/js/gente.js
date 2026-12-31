@@ -50,17 +50,21 @@ export class Pessoa extends Boneco {
   constructor(m, s, c) {
     super(m, s); this.acao('parado', parte(c.idle_breathe, BRACO, false)); this.acao('anda', parte(c.walk, BRACO, false)); this.acao('segura', parte(c.phone_text, BRACO, true)).setEffectiveWeight(1); this.a.segura.time = 6; this.a.segura.timeScale = .5;
     // o celular na mão, com a tela acesa
-    const cel = this.cel = new T.Group(); cel.add(new T.Mesh(new T.BoxGeometry(.074, .152, .009), new T.MeshStandardMaterial({ color: 0x0b0b0d, roughness: .3 }))); const t = new T.Mesh(new T.PlaneGeometry(.068, .144), new T.MeshBasicMaterial({ color: 0x5f7f8c })); t.position.z = .0052; const led = new T.Mesh(new T.CircleGeometry(.006, 10), new T.MeshBasicMaterial({ color: 0xffffff })); led.position.set(.02, .055, -.0052); led.rotation.y = Math.PI; cel.add(t, led); this.led = led;
+    const cel = this.cel = celular(); const t = new T.Mesh(new T.PlaneGeometry(.068, .144), new T.MeshBasicMaterial({ color: 0x5f7f8c })); t.position.z = .0052; const led = new T.Mesh(new T.CircleGeometry(.006, 10), new T.MeshBasicMaterial({ color: 0xffffff })); led.position.set(.022, .060, -.0078); led.rotation.y = Math.PI; cel.add(t, led); this.led = led;
     this.facho = new T.SpotLight(0xfff4e0, 0, 11, .5, .6, 1.4); this.raiz.add(cel, this.facho, this.facho.target); this.facho.target.position.set(0, 1.1, 5); this.facho.visible = false; this.halo = new T.Sprite(new T.SpriteMaterial({ color: 0xfff1d8, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); this.raiz.add(this.halo);
   }
   passo(dt, e) {
     const w = Math.min(1, this.vel / .9); this.a.anda.setEffectiveWeight(w); this.a.parado.setEffectiveWeight(1 - w); this.a.anda.timeScale = Math.max(.6, this.vel / (this.sexo === 'female' ? 1.3 : 1.15)); this.mix.update(dt);
     // sobe os braços para a altura de quem filma
     this.b('R UpperArm')?.rotateZ(-.42); this.b('L UpperArm')?.rotateZ(-.30); const h = this.b('Head'); if (h) h.rotateZ(.32); if (e?.correndo) this.b('Spine')?.rotateZ(-.16);
-    const m = this.b('R Hand'); if (m) { m.updateWorldMatrix(true, false); V.setFromMatrixPosition(m.matrixWorld); this.raiz.worldToLocal(V); this.cel.position.set(V.x * .55, V.y + .07, V.z + .05); this.cel.rotation.set(-.12, Math.PI, 0); this.halo.position.copy(this.cel.position).z += .05; this.facho.position.copy(this.cel.position); }
+    { const c = this.b('Head'), m = this.b('R Hand'); if (c && m) { c.updateWorldMatrix(true, false); PO.setFromMatrixPosition(c.matrixWorld); this.raiz.worldToLocal(PO); m.updateWorldMatrix(true, false); DE.setFromMatrixPosition(m.matrixWorld); this.raiz.worldToLocal(DE); const z = PO.z + .29; if (DE.z < z) { DE.z = z; DE.x = Math.min(DE.x, PO.x - .10); DE.y = Math.min(DE.y, PO.y - .19); m.getWorldQuaternion(PUNHO); alcanca(this, 'R', this.raiz.localToWorld(DE), 0, 0, 1, ' Hand'); m.parent.getWorldQuaternion(Q3).invert(); m.quaternion.copy(Q3.multiply(PUNHO)); } } } // nunca encosta o celular no rosto
+    const m = this.b('R Hand'); if (m) { // o celular fica entre o polegar e os dedos, acompanhando a mão
+      const pt = (n, v) => { const o = this.b(n); o.updateWorldMatrix(true, false); return this.raiz.worldToLocal(v.setFromMatrixPosition(o.matrixWorld)); }; pt('R Finger02', PO); pt('R Finger12', DE).add(pt('R Finger22', V)).multiplyScalar(.5); const n = NO.subVectors(DE, PO); n.x *= .5; n.y *= .4; n.z = Math.max(.03, n.z); n.normalize(); pt('R Hand', V); this.cel.position.set((PO.x + DE.x) / 2 * .6 + V.x * .4 + .035, (PO.y + DE.y) / 2 + .012, PO.z * .42 + DE.z * .58 - .004); this.cel.lookAt === undefined; M4.lookAt(ZERO, n, CIMA); this.cel.quaternion.setFromRotationMatrix(M4); this.halo.position.copy(this.cel.position).z += .05; this.facho.position.copy(this.cel.position); }
   }
 }
-const V = new T.Vector3();
+const PUNHO = new T.Quaternion(), V = new T.Vector3(), PO = new T.Vector3(), DE = new T.Vector3(), NO = new T.Vector3(), ZERO = new T.Vector3(), CIMA = new T.Vector3(.10, 1, -.18).normalize(), M4 = new T.Matrix4();
+let formaC; function celular() { // cantos redondos, capa preta e as lentes atrás
+  if (!formaC) { const w = .036, h = .075, r = .010, s = new T.Shape(); s.moveTo(-w + r, -h); s.lineTo(w - r, -h); s.quadraticCurveTo(w, -h, w, -h + r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, -h + r); s.quadraticCurveTo(-w, -h, -w + r, -h); const capa = new T.MeshStandardMaterial({ color: 0x141518, roughness: .55 }), vidro = new T.MeshStandardMaterial({ color: 0x050507, roughness: .6, envMapIntensity: .3 }), g = new T.Group(), c = new T.Mesh(new T.ExtrudeGeometry(s, { depth: .007, bevelEnabled: true, bevelSize: .001, bevelThickness: .001, bevelSegments: 2 }), capa); c.position.z = -.0035; g.add(c); const ilha = new T.Mesh(new T.BoxGeometry(.030, .032, .003), new T.MeshStandardMaterial({ color: 0x1d1f23, roughness: .35 })); ilha.position.set(.015, .053, -.0055); g.add(ilha); for (const [x, y] of [[.008, .060], [.008, .046], [.022, .046]]) { const l = new T.Mesh(new T.CylinderGeometry(.0055, .0055, .003, 14), vidro); l.rotation.x = Math.PI / 2; l.position.set(x, y, -.0075); g.add(l); } formaC = g; } return formaC.clone(); }
 
 export class Monstro extends Boneco {
   static async cria(k, cor) { const m = await preparaMonstro(k), c = await clipes; return new Monstro(m, c.female, k, cor); }
@@ -79,4 +83,10 @@ export class Monstro extends Boneco {
     this.b('Spine1')?.rotateZ(-.16 - .22 * f); for (const [l, s] of [['L', 1], ['R', -1]]) { const b = this.b(l + ' UpperArm'), q = this.b(l + ' Forearm'); if (b) { b.rotateY(s * (.18 + .42 * f)); b.rotateZ(-(.75 * f + .55 * a) + .06 * Math.sin(t * 2 + s)); } if (q) q.rotateZ(-.35 * f - .25 * a + .05 * Math.sin(t * 3.1)); }
     this.boca(Math.max(.08 + .06 * Math.sin(t * 2), f * .55, a));
   }
+}
+// leva a mão até um ponto: gira antebraço e braço aos poucos até ela chegar lá
+const B = new T.Vector3(), H = new T.Vector3(), U = new T.Vector3(), W = new T.Vector3(), Q1 = new T.Quaternion(), Q2 = new T.Quaternion(), Q3 = new T.Quaternion();
+export function alcanca(e, l, alvo, dx, dz, k, ponta = ' Finger1') {
+  const mao = e.b(l + ponta) ?? e.b(l + ' Hand'); if (!mao) return; mao.updateWorldMatrix(true, false); H.setFromMatrixPosition(mao.matrixWorld); B.copy(alvo); B.x += dx; B.z += dz; B.lerpVectors(H, B, k);
+  for (let i = 0; i < 7; i++) for (const n of [' Forearm', ' UpperArm']) { const o = e.b(l + n); mao.updateWorldMatrix(true, false); H.setFromMatrixPosition(mao.matrixWorld); U.setFromMatrixPosition(o.matrixWorld); W.copy(B).sub(U).normalize(); H.sub(U).normalize(); Q1.setFromUnitVectors(H, W); o.getWorldQuaternion(Q2); Q1.multiply(Q2); o.parent.getWorldQuaternion(Q3).invert(); o.quaternion.copy(Q3.multiply(Q1)); }
 }

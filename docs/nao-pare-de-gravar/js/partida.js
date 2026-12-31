@@ -6,6 +6,7 @@ import { Pessoa, Monstro, luzDoLugar } from './gente.js';
 import { Prova } from './provas.js';
 import { pensaMonstro, pensaVitima } from './robos.js';
 import { bola } from './mapa.js';
+import { Morte, FIM, corpo, levanta } from './morte.js';
 
 export const sorte = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const embaralha = (l, r) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -81,18 +82,21 @@ export class Partida {
   muda(g, est) { // muda o estado de alguém e mostra a consequência
     g.est = est; const sex = g.boneco.sexo === 'female' ? 'ela' : 'ele';
     if (est === FERIDO) { this.som.toca('dor_' + sex, { pos: g === this.mim ? null : g, v: .9 }); this.momento('golpe', g.k, 4); if (g === this.mim) { this.dor = 1; this.motor.tremor = 1.2; this.vibra([90, 40, 160]); this.cara = .75; this.hud.aviso('Você tá ferido. Mais um e acabou.'); } }
-    if (est === FANTASMA_) { this.som.toca('grito_' + sex + (1 + g.av % 2), { pos: g === this.mim ? null : g, v: 1, alcance: 60 }); this.momento('pego', g.k, 6); if (g.esc >= 0) { const a = this.armarios[g.esc]; if (a) a.quem = null; g.esc = -1; } g.lant = 0; if (g === this.mim) { this.cara = 1.7; this.motor.tremor = 2; this.vibra([200, 60, 400]); this.som.toca('cordas2', { v: .8 }); this.virando = 1.7; } else { this.hud.mensagem(g.n, '…', false); g.boneco.raiz.visible = false; } }
+    if (est === FANTASMA_) { this.momento('pego', g.k, 6); if (g.esc >= 0) { const a = this.armarios[g.esc]; if (a) a.quem = null; g.esc = -1; } g.lant = 0; this.mata(g); if (g === this.mim) this.virando = FIM; else this.hud.mensagem(g.n, '…', false); }
     if (est === FUGIU) { g.boneco.raiz.visible = false; if (g === this.mim) { this.som.toca('vence', { v: .6 }); this.hud.modo('fora'); } }
   }
+
+  mata(g) { if (g === this.mim) { this.hud.mira(null); this.hud.acao(null); this.hud.legenda(''); } this.morte?.fim(); if (this.morte && this.morte.g !== this.mim && this.morte.g.corpo_ == null) this.morte.g.boneco.raiz.visible = false; this.cara = 0; this.morte = new Morte(this, g); if (g === this.mim || this.souMonstro) document.getElementById('hud').classList.add('largada'); }
+  soltaMorte() { if (!this.morte) return; const m = this.morte; this.morte = null; m.fim(); if (m.eu || this.souMonstro) document.getElementById('hud').classList.remove('largada'); if (this.souMonstro) this.controles.aponta(this.mim.giro = m.m.giro ?? this.mim.giro); }
 
   /* ---------- a cada quadro ---------- */
   passo(dt) {
     if (this.replay) return; this.t += dt; const e = this.mim; this.recebe(); this.barulhos = this.barulhos.filter((b) => this.t - b.t < 2.6);
     if (!this.fim) { if (e.papel === 'm') this.jogaMonstro(dt); else if (e.est < 2) this.jogaVitima(dt); else this.jogaFantasma(dt);
-      if (this.dono()) { for (const g of Object.values(this.gente)) if (g.bot && !g.saiu) { if (g.papel === 'm') { if (!g.fora) pensaMonstro(this, g, dt); } else if (g.est < 2) this.pensaV(g, dt); else this.pensaMorto?.(g, dt); } this.arbitra(dt); } }
+      if (this.dono()) { for (const g of Object.values(this.gente)) if (g.bot && !g.saiu) { if (g.papel === 'm') { if (!g.fora && !this.morte) pensaMonstro(this, g, dt); } else if (g.est < 2) this.pensaV(g, dt); else this.pensaMorto?.(g, dt); } this.arbitra(dt); } }
     for (const g of Object.values(this.gente)) { // quem é dos outros celulares: desliza até onde disse que está
       if (!this.meu(g.k) && g.ax !== undefined) { const k = Math.min(1, dt * 9); g.x = lerp(g.x, g.ax, k); g.z = lerp(g.z, g.az, k); g.giro += volta(g.ag - g.giro) * k; } if (g.sumida > 0 && !this.meu(g.k)) g.sumida = Math.max(0, g.sumida); this.anima(g, dt); this.passosDe(g, dt); }
-    this.cenario(dt); this.camera(dt); this.publica(dt); this.grava(dt); this.clima(dt);
+    if (this.morte) { this.morte.passo(dt); if (this.morte.acabou) this.soltaMorte(); } this.cenario(dt); this.camera(dt); if (this.morte) this.morte.olho(this.motor.cam, this.motor.u); this.publica(dt); this.grava(dt); this.clima(dt);
   }
   pensaV(g, dt) { pensaVitima(this, g, dt); }
   jogaVitima(dt) {
@@ -121,7 +125,7 @@ export class Partida {
   lanterna(e = this.mim) { if (e.lant > 0 || e.esc >= 0 || e.est >= 2) return false; if (e.bat < VITIMA.lanternaMinima - .5) { if (e === this.mim) { this.hud.aviso('Lanterna só com bateria cheia'); this.som.toca('desliga', { v: .4 }); } return false; } e.lant = VITIMA.lanternaDura; e.bat = VITIMA.lanternaDeixa; this.acendeu(e); this.emite('lant', { k: e.k }); return true; }
   acendeu(g) { this.som.toca('liga', { pos: g === this.mim ? null : g, v: .9 }); const m = this.monstro; if (this.meu(m.k) && !(m.ofusca > this.t)) { const d = Math.hypot(g.x - m.x, g.z - m.z), a = Math.atan2(-(m.x - g.x), -(m.z - g.z)); if (d < 7.5 && Math.cos(a - g.giro) > .8 && this.mapa.ve(g.x, g.z, m.x, m.z)) { m.ofusca = this.t + 6; m.lento = MONSTRO.ofuscado; if (this.souMonstro) { this.clarao_ = 1; this.hud.aviso('A luz pegou nos seus olhos'); } } } }
   jogaMonstro(dt) {
-    const e = this.mim, c = this.controles.le(dt); this.poderT = Math.max(0, (this.poderT ?? 10) - dt); e.golpeEsp = Math.max(0, (e.golpeEsp ?? 0) - dt); e.lento = Math.max(0, (e.lento ?? 0) - dt); if (e.sumida > 0) e.sumida -= dt; this.cego = Math.max(0, (this.cego ?? 0) - dt); e.giro = c.giro; e.incl = c.incl;
+    const e = this.mim, c = this.controles.le(dt); if (this.morte) return; this.poderT = Math.max(0, (this.poderT ?? 10) - dt); e.golpeEsp = Math.max(0, (e.golpeEsp ?? 0) - dt); e.lento = Math.max(0, (e.lento ?? 0) - dt); if (e.sumida > 0) e.sumida -= dt; this.cego = Math.max(0, (this.cego ?? 0) - dt); e.giro = c.giro; e.incl = c.incl;
     if (this.t < this.vantagem) { this.hud.espera(this.vantagem - this.t); return; } this.hud.espera(0); const q = Math.hypot(c.x, c.y); if (q > .08) { const v = (q > .9 ? MONSTRO.correr : MONSTRO.andar) * (e.lento > 0 ? .3 : 1) * (e.sumida > 0 ? 1.45 : 1), s = Math.sin(e.giro), k = Math.cos(e.giro); e.x += (c.x * k + c.y * s) * v * dt; e.z += (-c.x * s + c.y * k) * v * dt; this.mapa.empurra(e, MONSTRO.raio); e.corre = q > .9; } else e.corre = false;
     let vi = null; for (const v of this.vivas()) if (v.esc < 0 && Math.hypot(v.x - e.x, v.z - e.z) < 14 && this.mapa.ve(e.x, e.z, v.x, v.z) && Math.cos(Math.atan2(-(v.x - e.x), -(v.z - e.z)) - e.giro) > .5) vi = v; e.caca = !!vi;
     const i = this.armarios.findIndex((a) => { const [x, z] = this.frente(a); return Math.hypot(x - e.x, z - e.z) < 1.15; }); this.armAlvo = i; this.hud.acao(i >= 0 ? 'Abrir o armário' : null); this.hud.poder(1 - this.poderT / MONSTRO.poderEspera); this.hud.golpe(1 - e.golpeEsp / MONSTRO.golpeEspera);
@@ -148,8 +152,8 @@ export class Partida {
   /* ---------- imagem e som ---------- */
   anima(g, dt) {
     const b = g.boneco, eu = g === this.mim; let vis = !g.fora && g.est < 2 && g.esc < 0 && !g.saiu; if (g.est === FANTASMA_ && this.mim.est === FANTASMA_ && !eu && !g.saiu) vis = true; const morto = g.est === FANTASMA_ && !eu && !g.saiu && !!this.mostraMorto; if (morto) vis = this.mostraMorto(g);
-    g.mexe = Math.hypot(g.x - (g.px ?? g.x), g.z - (g.pz ?? g.z)) / Math.max(dt, .001) > .4; g.px = g.x; g.pz = g.z; if (eu && !this.replay) vis = false; if (this.cara > 0 && g === this.monstro) vis = true; b.raiz.visible = vis; if (!vis) { b.ant.set(g.x, 0, g.z); return; }
-    this.mapa.ambiente(g.x, g.z, COR); if (g.est === FANTASMA_ && !morto) COR.setRGB(.25, .4, .6); COR.r += .012; COR.g += .016; COR.b += .024; b.luz.value.lerp(COR, Math.min(1, dt * 6)); if (!(this.cara > 0 && g === this.monstro)) b.move(dt, g.x, g.z, g.giro); b.passo(dt, { caca: g.caca || g.furia, correndo: g.corre });
+    g.mexe = Math.hypot(g.x - (g.px ?? g.x), g.z - (g.pz ?? g.z)) / Math.max(dt, .001) > .4; g.px = g.x; g.pz = g.z; if (eu && !this.replay) vis = false; if (this.cara > 0 && g === this.monstro) vis = true; if (g.corpo_ && !eu && !vis && !(this.morte?.g === g)) { corpo(this, g, dt); return; } b.raiz.visible = vis; if (!vis) { b.ant.set(g.x, 0, g.z); return; }
+    if (g.corpo_) levanta(g); this.mapa.ambiente(g.x, g.z, COR); if (g.est === FANTASMA_ && !morto) COR.setRGB(.25, .4, .6); COR.r += .012; COR.g += .016; COR.b += .024; b.luz.value.lerp(COR, Math.min(1, dt * 6)); if (!(this.cara > 0 && g === this.monstro)) b.move(dt, g.x, g.z, g.giro); b.passo(dt, { caca: g.caca || g.furia, correndo: g.corre });
     if (g.papel === 'm') { const s = g.sumida > 0 ? 1 : 0; g.sv = lerp(g.sv ?? 0, s, Math.min(1, dt * 7)); if (g.sv > .01 || g.tinhaS) b.sumida(g.sv > .01 ? g.sv : 0); g.tinhaS = g.sv > .01; }
     else { const l = g.lant > 0; b.facho.visible = l; b.facho.intensity = l ? 26 : 0; b.halo.material.opacity = l ? .9 : morto ? 0 : .05; b.halo.scale.setScalar(l ? 1.3 : .12); if (!b.halo.material.map) { b.halo.material.map = bola('rgba(255,255,255,1)', .03); b.halo.material.needsUpdate = true; } }
   }
