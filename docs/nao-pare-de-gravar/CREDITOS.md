@@ -18,4 +18,4 @@ A carruagem, os cavalos, a cidade e os sons de casco, sino e vento foram feitos 
 
 Ana Jansen existiu: foi comerciante em São Luís no século 19. O que aparece no jogo é a lenda da carruagem, não a vida dela, e as ruas são inventadas a partir do Centro Histórico.
 
-As lendas da Manguda e da Loira do Banheiro são tradição popular. Lívia, Damião, Marina, Dalva e os lugares das histórias são inventados.
+As lendas da Manguda e da Loira do Banheiro são tradição popular. Lívia, Damião, Leonardo, Kellen, Marina, Dalva e os lugares das histórias são inventados.

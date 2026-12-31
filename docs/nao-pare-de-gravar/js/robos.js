@@ -2,7 +2,7 @@
 import { VITIMA, MONSTRO } from './config.js';
 import { LARGURA } from './carruagem.js';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), R = Math.random;
-function anda(P, e, dt, vel, raio) { // segue o caminho; devolve true quando chega
+export function anda(P, e, dt, vel, raio) { // segue o caminho; devolve true quando chega
   const m = P.mapa; if (!e.rota?.length) return true; const [x, z] = e.rota[0], d = Math.hypot(x - e.x, z - e.z); if (d < .28) { e.rota.shift(); return !e.rota.length; }
   if (e.montada > 0) return galopa(P, e, dt, vel, raio);
   const g = Math.atan2(-(x - e.x), -(z - e.z)); let dg = Math.atan2(Math.sin(g - e.giro), Math.cos(g - e.giro)); e.giro += Math.max(-dt * 6.5, Math.min(dt * 6.5, dg)); const k = Math.abs(dg) > 1.3 ? .3 : 1; const ox = e.x, oz = e.z; e.x += (x - e.x) / d * vel * k * dt; e.z += (z - e.z) / d * vel * k * dt; m.empurra(e, raio); e.preso = Math.hypot(e.x - ox, e.z - oz) < vel * dt * .15 ? (e.preso ?? 0) + dt : 0; if (e.preso > .8) { e.preso = 0; e.rota = null; e.pensa = 0; } return false;

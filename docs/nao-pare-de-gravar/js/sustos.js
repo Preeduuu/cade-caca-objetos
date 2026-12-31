@@ -16,7 +16,7 @@ export class Sustos {
   // o próximo susto demora sempre um tempo diferente; às vezes vêm dois colados, às vezes some por um minuto
   proximo() { const r = R(), k = this.P.duro ? .75 : 1; this.falta = (r < .15 ? entre(4, 8) : r < .75 ? entre(18, 38) : entre(45, 75)) * k; }
   tira() { if (!this.saco.length) { this.saco = ['fundo', 'fundo', 'atras', 'passos', 'apagao', 'porta', 'sussurro', 'recado', 'nada', ...(this.sosia ? ['sosia', 'sosia'] : []), ...(this.caras < 1 && R() < .55 ? ['cara'] : [])]; for (let i = this.saco.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [this.saco[i], this.saco[j]] = [this.saco[j], this.saco[i]]; } } return this.saco.pop(); }
-  pode() { const P = this.P, e = P.mim, m = P.monstro; return e.est < 2 && e.esc < 0 && !P.caida && !P.voltando && !P.preso && !(P.cara > 0) && !P.fim && (m.fora || Math.hypot(m.x - e.x, m.z - e.z) > 12); }
+  pode() { const P = this.P, e = P.mim, m = P.monstro; return e.est < 2 && e.esc < 0 && !P.caida && P.modoM !== 'galope' && !P.carroFica && !P.voltando && !P.preso && !(P.cara > 0) && !P.fim && (m.fora || Math.hypot(m.x - e.x, m.z - e.z) > 12); }
 
   passo(dt) {
     const P = this.P, u = P.motor.u; this.escuro += ((this.apaga ?? 1) - this.escuro) * Math.min(1, dt * 14); if (this.escuro < .995) u.expo.value *= this.escuro;

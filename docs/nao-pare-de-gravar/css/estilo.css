@@ -139,3 +139,5 @@ input[type=range]{appearance:none;-webkit-appearance:none;background:none;height
 .semapp .soapp{display:none!important}.baixa{align-self:center;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;margin-top:8px;background:#0008;border-radius:999px;font-weight:600;font-size:15px;position:relative;z-index:1}.baixa svg{width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.deitado .baixa{position:absolute;left:50%;top:calc(var(--sobe) + 52px);transform:translateX(-50%);margin:0}
 
 #mapas button{white-space:nowrap;padding-left:9px;padding-right:9px;font-size:15px}
+
+#hud.comvela::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(75% 46% at 22% 104%,#ff9a3c8c,#ff7a1f2e 55%,#0000);animation:chama .23s infinite alternate}@keyframes chama{from{opacity:.82}to{opacity:1}}

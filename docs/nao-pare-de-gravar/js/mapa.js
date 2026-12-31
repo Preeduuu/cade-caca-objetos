@@ -1,6 +1,7 @@
 // Carrega um mapa: cenário com luz já calculada, colisão, caminhos dos robôs, céu, fachos de luz e poeira.
 import * as T from 'three';
 import { GLTFLoader } from '../libs/addons/GLTFLoader.js';
+import { luzDoLugar } from './gente.js';
 import { MeshoptDecoder } from '../libs/addons/meshopt_decoder.module.js';
 
 const carregador = new GLTFLoader(); carregador.setMeshoptDecoder(MeshoptDecoder);
@@ -37,7 +38,7 @@ export class Mapa {
     let n = 0; const passo = (p) => p.then((x) => { aviso(.1 + .85 * ++n / (usadas.length * 3 + 2)); return x; });
     const [g, luz, ...tx] = await Promise.all([passo(glb(`mapas/${nome}.glb`)), passo(insiste(nome + '_luz', () => imagem.loadAsync(`mapas/${nome}_luz.webp`))), ...usadas.flatMap((k) => [passo(textura(k + '_d', true)), passo(textura(k + '_n')), passo(textura(k + '_r'))])]);
     luz.flipY = false; luz.channel = 1; luz.anisotropy = 2; const foto = Object.fromEntries(usadas.map((k, i) => [k, tx.slice(i * 3, i * 3 + 3)]));
-    m.grupo = new T.Group(); m.monta(g.scene, luz, foto); m.fisica(); m.ceu(); m.fachos(); m.chamas(); m.poeira(); if (nome === 'rua') m.nevoa(); return m;
+    m.grupo = new T.Group(); m.monta(g.scene, luz, foto); m.fisica(); m.ceu(); m.fachos(); m.chamas(); m.poeira(); if (nome === 'rua') { m.nevoa(); m.muro(foto.reboco2); } return m;
   }
   monta(cena, luz, foto) {
     const d = this.d; this.mats = []; cena.updateMatrixWorld(true);
@@ -45,9 +46,9 @@ export class Mapa {
       if (!o.isMesh) return; const q = d.materiais[o.material.name]; o.matrixAutoUpdate = false;
       if (q) {
         const f = foto[q.tex], e = SEM_FOTO.get(q.tex) ?? {};
-        const m = o.material = new T.MeshStandardMaterial({ color: new T.Color(...q.cor), map: f?.[0] ?? null, normalMap: f?.[1] ?? null, roughnessMap: f?.[2] ?? null, roughness: e.roughness ?? 1, metalness: e.metalness ?? 0, lightMap: luz, side: q.tex === 'telha' ? T.DoubleSide : T.FrontSide, envMapIntensity: 1 });
+        const m = o.material = new T.MeshStandardMaterial({ color: new T.Color(...q.cor), map: f?.[0] ?? null, normalMap: f?.[1] ?? null, roughnessMap: f?.[2] ?? null, roughness: e.roughness ?? 1, metalness: e.metalness ?? 0, lightMap: luz, side: T.DoubleSide /* parede desenhada dos dois lados: nenhuma some vista por dentro */, envMapIntensity: 1 });
         if (m.normalMap) m.normalScale.set(1.1, 1.1); assa(m, 'texture2D( lightMap, vLightMapUv ).rgb', d.lmax); this.mats.push(m);
-      } else { const m = o.material; m.envMapIntensity = 1; if (m.transparent || m.alphaTest) { m.transparent = false; m.alphaTest = .45; m.side = T.DoubleSide; } if (m.normalMap) m.normalMap.anisotropy = 1; assa(m, 'vColor.rgb', d.lmax); m.vertexColors = true; this.mats.push(m); }
+      } else { const m = o.material; m.envMapIntensity = 1; m.side = T.DoubleSide; if (m.transparent || m.alphaTest) { m.transparent = false; m.alphaTest = .45; m.side = T.DoubleSide; } if (m.normalMap) m.normalMap.anisotropy = 1; assa(m, 'vColor.rgb', d.lmax); m.vertexColors = true; this.mats.push(m); }
     });
     this.cenario = cena; this.grupo.add(cena); this.livros();
   }
@@ -134,6 +135,9 @@ export class Mapa {
   poeira() {
     const n = Math.min(1400, Math.round(this.d.larg * this.d.fundo * .75)), p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { p[i * 3] = Math.random() * this.d.larg; p[i * 3 + 1] = .2 + Math.random() * 2.8; p[i * 3 + 2] = Math.random() * this.d.fundo; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3));
     this.po = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, k: { value: 1 } }, vertexShader: 'uniform float t;varying float a;void main(){vec3 p=position;p.x+=sin(t*.2+p.y*5.)*.3;p.y+=sin(t*.13+p.x*3.)*.2;vec4 q=modelViewMatrix*vec4(p,1.);a=smoothstep(6.,1.,-q.z);gl_PointSize=min(7.,9./-q.z);gl_Position=projectionMatrix*q;}', fragmentShader: 'varying float a;uniform float k;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.5,.55,.62)*a*k*.10*smoothstep(.5,.1,d),1.);}' })); this.po.frustumCulled = false; this.grupo.add(this.po);
+  }
+  muro([d, n, r]) { // o trecho de muro ao lado da igreja, em pedaços para cada um pegar a luz do seu lugar
+    for (let x = 24.1; x < 45.2; x += 1.1) { const g = new T.Group(), a = new T.Mesh(new T.BoxGeometry(1.1, 3.4, .4), new T.MeshStandardMaterial({ map: d, normalMap: n, roughnessMap: r, color: 0xa89a86 })), t = new T.Mesh(new T.BoxGeometry(1.1, .14, .56), new T.MeshStandardMaterial({ map: d, color: 0x7d7060 })); const uv = a.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * 1.1) * .4, uv.getY(i) * 1.36); a.position.y = 1.7; t.position.y = 3.46; g.add(a, t); g.position.set(x + .55, 0, 49.8); const u = luzDoLugar(g); this.ambiente(x + .55, 48.6, u.value); this.grupo.add(g); }
   }
   nevoa() { // névoa baixa que anda devagar pelas ruas
     this.nv = []; for (let i = 0; i < 34; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: bola('rgba(255,255,255,.5)', .01), color: 0x5f7290, transparent: true, depthWrite: false, opacity: .16 })); const q = this.sorteiaLivre(Math.random); s.position.set(q[0], .5 + Math.random() * .5, q[1]); s.scale.set(9 + Math.random() * 7, 2.6 + Math.random() * 1.6, 1); s.vx = (Math.random() - .3) * .35; this.nv.push(s); this.grupo.add(s); }
