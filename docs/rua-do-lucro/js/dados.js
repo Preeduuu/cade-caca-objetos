@@ -63,6 +63,7 @@ const BASE_EST = [...Array(10)].map((_, e) => 1.3 * Math.pow(2.55, e));
 /* ---------- PESSOAS (arquivos da pasta gente) ---------- */
 const CIVIS = ['Male_Adult_06','Female_Adult_08','Male_Adult_04','Female_Party_02','Male_Adult_12','Female_Adult_03','Male_Adult_17','Female_Adult_01','Male_Adult_10','Female_Adult_12','Male_Adult_16','Female_Adult_17','Male_Adult_08','Female_Adult_05','Male_Adult_01','Female_Adult_09','Male_Adult_09','Female_Adult_13','Male_Adult_07'];
 const UNIFORMES = ['Construction_Male_03','Construction_Female_01','Chef_Female_01','Medical_Female_02','Medical_Male_04','Security_Male_01','Sports_Male_04','Sports_Female_02','Delivery_Male_01','Gardener_Male_01','Business_Female_02'];
+const lookCriado = () => { const c = Corpo.sorteia(), m = Corpo.le(c).sexo > 0, l = CIVIS.filter(p => /Female/.test(p) !== m); return {...lookNovo(), p:l[sorteio(l.length)], c}; }; /* o jogador nasce com um corpo criado; bots usam pessoas prontas */
 const lookNovo = () => ({p:CIVIS[sorteio(CIVIS.length)], ct:null, cp:null, cs:null, ac:0});
 /* ---------- FUNCIONÁRIOS ---------- */
 const RAR = [

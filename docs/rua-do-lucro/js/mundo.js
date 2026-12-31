@@ -211,13 +211,13 @@ const hora = () => { const t = (Date.now()/1000 % DIA)/DIA; return t < .72 ? 6 +
 const eNoite = () => { const h = hora(); return h < 5.7 || h > 18.3; };
 const PAL = [[0,'#05091a','#0f1a33'],[5,'#0b1533','#2a3452'],[6.2,'#3f6aa5','#f2b28a'],[8,'#2f7cc9','#cfe3ee'],[12,'#2571c4','#c6dfee'],[16,'#2f78c2','#dbe3e2'],[17.6,'#4f6ba3','#ffb070'],[18.6,'#1c2650','#c86a5a'],[20,'#070d22','#18233f'],[24,'#05091a','#0f1a33']];
 const _a = new T.Color(), _b2 = new T.Color();
-function atualizarCeu(alvo, t) { const h = hora(); let i = 0; while (h > PAL[i+1][0]) i++; const f = (h-PAL[i][0])/(PAL[i+1][0]-PAL[i][0]), u = ceu.material.uniforms;
+function atualizarCeu(alvo, t, hf) { const h = hf ?? hora(); let i = 0; while (h > PAL[i+1][0]) i++; const f = (h-PAL[i][0])/(PAL[i+1][0]-PAL[i][0]), u = ceu.material.uniforms;
   u.uTopo.value.copy(_a.set(PAL[i][1])).lerp(_b2.set(PAL[i+1][1]), f); u.uBase.value.copy(_a.set(PAL[i][2])).lerp(_b2.set(PAL[i+1][2]), f); u.uT.value = t;
   const a = (h-6)/12*Math.PI, dia = lim(Math.sin(a)*4+.35, 0, 1), d = V3(Math.cos(a)*.85, Math.max(Math.sin(a), .08), .42).normalize(); u.uS.value.copy(h>5.5&&h<18.5 ? d : V3(0,-1,0)); u.uNoite.value = 1-dia;
   const lua = V3(-.4,.8,.45).normalize(), dir = dia > .02 ? d : lua, quente = lim(Math.sin(a)*2.2,0,1); u.uSol.value.set('#ff9a50').lerp(_a.set('#fff3dc'), quente);
   sol.color.copy(u.uSol.value); if (dia <= .02) sol.color.set('#8fa8e0'); sol.intensity = dia > .02 ? 3.1*dia : 1.3; pocas.material.opacity = lim((.55-dia)*1.3,0,.62); pocas.visible = dia < .55; const gx = Math.round(alvo.x/2)*2, gz = Math.round(alvo.z/2)*2; sol.target.position.set(gx,0,gz); sol.position.set(gx+dir.x*90, dir.y*90, gz+dir.z*90);
   ambiente.intensity = mist(1.7,.6,dia); ambiente.color.set('#7f95d6').lerp(_a.set('#d6e8fa'), dia); cena.fog.color.copy(u.uBase.value); const em = lim(1.25-dia*1.4,0,1.1); MAT.fachA.emissiveIntensity = MAT.fachB.emissiveIntensity = MAT.fachC.emissiveIntensity = em;
-  if (Interior.a && Jogo.ini) { const s = Interior.a; sol.color.set('#fff6e6'); sol.intensity = 1.7; sol.target.position.set(s.cx,0,s.cz); sol.position.set(s.cx+16, 60, s.cz+26); ambiente.intensity = 2.7; ambiente.color.set('#fffaf2'); pocas.visible = false; }
+  if (Interior.a && Jogo.ini && !Jogo.criando) { const s = Interior.a; sol.color.set('#fff6e6'); sol.intensity = 1.7; sol.target.position.set(s.cx,0,s.cz); sol.position.set(s.cx+16, 60, s.cz+26); ambiente.intensity = 2.7; ambiente.color.set('#fffaf2'); pocas.visible = false; }
   mar.material.normalMap.offset.set(t*.012, t*.02); const fase = Math.floor(h*1.5); if (fase !== _ultEnv) { _ultEnv = fase; const v = ceu.parent; cenaCeu.add(ceu); const rt = pmrem.fromScene(cenaCeu, 0, .1, 50); v.add(ceu); if (cena.environment) cena.environment.dispose?.(); cena.environment = rt.texture; for (const k in MAT) if ('envMapIntensity' in MAT[k]) MAT[k].envMapIntensity = .55; } }
 function iniciar3D(canvas) {
   ren = new T.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'}); ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = .82;

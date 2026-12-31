@@ -1,6 +1,6 @@
 /* ESTADO.JS — S guarda TUDO do jogador. Aqui ficam as contas de dinheiro, produção, bolsa e o bot gerente. */
 let S = null;
-const novoSave = () => ({v:1, nome:'', look:lookNovo(), closet:[], din:20, nec:{fome:62,sede:70,energia:88,higiene:85,diversao:65}, xp:0, combo:0, alvara:0,
+const novoSave = () => ({v:1, nome:'', look:lookCriado(), closet:[], din:20, nec:{fome:62,sede:70,energia:88,higiene:85,diversao:65}, xp:0, combo:0, alvara:0,
   lote:-1, tipo:null, b:Array(30).fill(0), est:Array(10).fill(1), crew:{}, slots:Array.from({length:10},()=>[]), estoque:100, caixa:0, estrelas:0, fichas:1, pity:0, giros:0, auto:1,
   carros:[], carro:-1, tanque:0, casa:0, carteira:{}, fac:null, rep:0, passo:0, st:{}, dia:null, mochila:{}, mao:null, deco:[], ps:null, buff:{}, visto:{}, pos:[0,30,0], ts:0, vida:null, casaM:null, frio:{}, casaT:0, criado:Date.now()});
 const mig = s => Object.assign(novoSave(), s);

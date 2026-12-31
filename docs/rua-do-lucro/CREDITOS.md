@@ -5,6 +5,8 @@ Tudo aqui permite uso comercial. Onde a licença é MIT ou OFL, os arquivos da p
 | O quê | De quem | Licença | Onde |
 | --- | --- | --- | --- |
 | Pessoas e animações | Microsoft Rocketbox, convertidas por ch-bas | MIT | https://github.com/microsoft/Microsoft-Rocketbox |
+| Corpo, rosto, pele, cabelos e roupas do criador | MakeHuman e MPFB2, com peças de MargaretToigo, Cortu, RehmanPolanski, culturalibre e sonntag78 | CC0 | http://www.makehumancommunity.org (lista em `licencas/humanforge-pecas-CC0.md`) |
+| Pacote e método de montagem do corpo | HumanForge | MIT | `licencas/humanforge-MIT.txt` |
 | Carros, coqueiros, prédios, móveis, animais | Mint (modelos gerados por IA, publicados em CC0), pelo acervo ChrisWu132/real-3d-models | CC0 | https://github.com/ChrisWu132/real-3d-models |
 | Texturas de parede, grama e piso | ambientCG e Poly Haven | CC0 | https://ambientcg.com e https://polyhaven.com |
 | Sons de rua, mar, motor, passos e ferramentas | Meta Open Sound | CC0 | https://github.com/facebookincubator/Meta-open-sound |
