@@ -46,6 +46,7 @@ export class Partida {
   recebe() {
     for (const k of this.sala.gente()) { if (k === this.eu) continue; const l = this.sala.linhas[k]; for (const e of l.v ?? []) if (e.p === this.cfg.id && e.n > (this.vistos[k] ?? 0)) { this.vistos[k] = e.n; this.aplica(e, k); }
       if (l.e?.p === this.cfg.id) this.solta_(this.gente[k], l.e.s); if (l.b?.p === this.cfg.id && k === this.sala.dono()) { for (const q in l.b.s) if (this.gente[q]?.bot) this.solta_(this.gente[q], l.b.s[q]); if (!this.dono() && Math.abs(l.b.t - this.t) > .6) this.t = l.b.t; } }
+    for (const g of Object.values(this.gente)) if (g.saiu && this.sala.linhas[g.k]?.e?.p === this.cfg.id) { g.saiu = false; g.bot = false; g.est = VIVO; g.ult = null; this.hud.mensagem(g.n, 'voltou'); } // caiu e voltou
     for (const g of Object.values(this.gente)) if (!g.bot && g.k !== this.eu && g.est < 2 && !this.sala.linhas[g.k]) { g.est = FANTASMA_; g.saiu = true; g.boneco.raiz.visible = false; this.hud.mensagem(g.n, 'saiu da conversa'); if (g.papel === 'm') { g.bot = true; g.est = VIVO; } }
   }
   empacota(g) { return [Math.round(g.x * 100), Math.round(g.z * 100), Math.round(g.giro * 100), Math.round(g.incl * 100), (g.grav ? 1 : 0) | (g.lant > 0 ? 2 : 0) | (g.corre ? 4 : 0) | (g.caca ? 8 : 0) | (g.sumida > 0 ? 16 : 0), g.est, g.esc ?? -1, Math.round(g.bat ?? 0)]; }
