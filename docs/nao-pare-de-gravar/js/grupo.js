@@ -36,6 +36,7 @@ export class Grupo extends Historia {
       case 'fecha': { // alguém chegou na porta. Ela abre para dentro
         if (this.ordem) return; this.ordem = e.l; const p = this.saida; p.aberta = false; this.saidaAberta = false; this.clarao.visible = false; this.mapa.refaz(); this.mapa.empurra(this.mim, VITIMA.raio); this.vantagem = 1e9; const m = this.monstro; m.caca = false; m.fora = true; m.x = m.z = m.ax = m.az = -40; this.marca(); s.toca('porta_fecha', { v: 1 }); s.toca('tranca', { v: 1 }); s.toca('impacto1', { v: .9 }); this.motor.tremor = 1.2; this.motor.u.falha.value = 1.6; this.vibra(300); break; }
       case 'leva': { const g = G[e.k]; if (!g || g.est >= 2) return; this.motor.u.falha.value = 1.5; if (this.meu(g.k)) this.muda(g, 2); setTimeout(() => { if (!this.acabou) this.aoVivo(e.r); }, 2600); break; }
+      case 'solta': if (!this.solto) this.soltaEla([e.x, e.z]); break;
       case 'grita': { const g = G[e.k], d = g ? dist(g, this.mim) : 99; if (this.mim.est < 2 && d < 9) { this.motor.u.falha.value = 1.1; s.toca(um(['sussurro', 'gemido', 'riso']), { pos: g, v: 1 }); this.vibra(60); } break; }
       case 'segura': { if (e.a === this.eu) { this.segurado = 1.6; this.motor.tremor = .6; this.vibra([80, 40, 200]); s.toca('gemido', { v: .8 }); this.hud.aviso(`${G[e.k]?.n ?? 'Alguém'} te segurou`); } break; }
       default: super.outro?.(e);
@@ -77,7 +78,10 @@ export class Grupo extends Historia {
   /* ---- a história ---- */
   aoVivo(n) { this.som.toca('aviso2', { v: .5 }); this.hud.mensagem('AO VIVO', `${n} ${n === 1 ? 'pessoa' : 'pessoas'} gravando`); }
   recadoSolto() { const o = this.vitimas().filter((v) => v !== this.mim), a = um(o)?.n ?? 'ele'; const l = [['bia_slz', `quem é essa atrás d${this.mim.boneco.sexo === 'female' ? 'a' : 'o'} ${this.mim.n}`], ['joaomts', `esse não é ${a} não`], ['bia_slz', 'apaga isso gente sério'], ['joaomts', `${a} tá parado faz 5 min`], ['nildo.ma', 'conta de novo'], ['nildo.ma', 'olha pro teto'], ['bia_slz', 'a imagem de vcs tá atrasada. isso já aconteceu'], ['usuário apagado', 'vira']]; this.som.toca('aviso2', { v: .5 }); this.vibra(40); this.hud.mensagem(...um(l)); }
-  soltaEla() { this.solto = true; const m = this.monstro, vs = this.vivas(); let b = this.mapa.d.nasceM, f = 0; if (this.dono()) { for (let k = 0; k < 60; k++) { const p = this.mapa.sorteiaLivre(Math.random), d = Math.min(...vs.map((v) => Math.hypot(v.x - p[0], v.z - p[1]))); if (d > f) { f = d; b = p; } } [m.x, m.z] = b; m.rota = null; } else { m.x = m.ax ?? b[0]; m.z = m.az ?? b[1]; } m.fora = false; m.px = m.x; m.pz = m.z; this.vantagem = this.t + (this.duro ? 3 : 7); }
+  // um celular só decide a hora e o lugar. Se cada um sorteasse, ela caçaria um jogador que ainda não a enxerga
+  async esperaSoltar() { let pediu = 0; await this.ate(() => { if (!this.solto && this.dono() && !pediu) { pediu = 1; const [x, z] = this.ondeSolta(); this.emite('solta', { x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100 }); } return this.solto; }); }
+  ondeSolta() { const vs = this.vivas(); let b = this.mapa.d.nasceM, f = 0; for (let k = 0; k < 60; k++) { const p = this.mapa.sorteiaLivre(Math.random), d = Math.min(...vs.map((v) => Math.hypot(v.x - p[0], v.z - p[1]))); if (d > f) { f = d; b = p; } } return b; }
+  soltaEla(b) { this.solto = true; const m = this.monstro; [m.x, m.z] = b; m.ax = b[0]; m.az = b[1]; m.rota = null; m.fora = false; m.px = m.x; m.pz = m.z; this.vantagem = this.t + (this.duro ? 3 : 7); }
 }
 
 TRES.roteiro = async (P) => {
@@ -88,7 +92,7 @@ TRES.roteiro = async (P) => {
     await falta(2); await P.espera(entre(1, 4)); await P.zap('joaomts', `gente pq tem ${n + 1} na tela`); await P.zap('bia_slz', `são ${n} doido conta direito`); await P.espera(entre(1, 4)); await P.zap('bia_slz', 'espera'); if (P.sustos && !P.sustos.ativo && P.sustos.pode()) P.sustos.faz('sosia');
     await falta(3); await P.espera(entre(1.5, 5));
   } else { await P.espera(1.2); await P.fala('A fita voltou para antes dos gritos.', 3); }
-  P.som.toca('grave', { v: 1 }); P.som.toca('porta_fecha', { pos: { x: 14, z: .4 }, v: 1, alcance: 40 }); P.motor.tremor = 1; P.apaga(.86); P.vibra(300); P.motor.u.falha.value = 1.4; P.soltaEla(); P.som.toca('criatura1', { v: .8 }); await P.espera(1.2); P.aoVivo(n + 1); await P.fala('“Ela conta quem entrou. Só para quando a conta fecha.”', 4.2); P.hud.aviso(`Faltam ${P.meta - P.feitas()} provas para abrir uma porta`, 4);
+  await P.esperaSoltar(); P.som.toca('grave', { v: 1 }); P.som.toca('porta_fecha', { pos: { x: 14, z: .4 }, v: 1, alcance: 40 }); P.motor.tremor = 1; P.apaga(.86); P.vibra(300); P.motor.u.falha.value = 1.4; P.som.toca('criatura1', { v: .8 }); await P.espera(1.2); P.aoVivo(n + 1); await P.fala('“Ela conta quem entrou. Só para quando a conta fecha.”', 4.2); P.hud.aviso(`Faltam ${P.meta - P.feitas()} provas para abrir uma porta`, 4);
   await falta(4); await P.espera(1.4); await P.fala('A gravação é um vídeo com a data de hoje.', 3.2); await P.fala('Ele termina às 3h33.', 3);
   await falta(5); await P.espera(1.4); await P.fala('Dá para ouvir as vozes de vocês no vídeo.', 3.2); await P.fala('Uma de cada vez. Depois, nenhuma.', 3.4);
   await P.ate(() => P.ordem); P.apaga(.62); await P.espera(2.6); await P.fala('A porta não dava para a rua. Dava para dentro.', 3.8); await P.fala('A conta não tinha fechado.', 3); P.aoVivo(n + 1); if (P.vivas().length > 1) await P.fala('Não larguem uns dos outros.', 3);

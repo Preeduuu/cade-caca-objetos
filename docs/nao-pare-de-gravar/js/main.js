@@ -37,7 +37,7 @@ async function poeMapa(n, aviso) { if (mapa?.nome === n) return; limpaPalco(); i
 async function abreJogo() {
   arruma(); mostra('carrega', 0); const barra = (k) => { const b = telas.querySelector('.barra i'); if (b) b.style.width = k * 100 + '%'; };
   try { await Promise.all([document.fonts.load('40px Recado'), document.fonts.load('40px Cartaz')]); } catch { /* segue */ }
-  const [v] = await Promise.all([glb('gente/vivos.glb'), poeMapa('casarao', (k) => barra(k * .85))]); vivos = {}; for (const o of [...v.scene.children]) { o.removeFromParent(); o.position.set(0, 0, 0); const g = new THREE.Group(); g.add(o); o.traverse((q) => { if (q.isMesh) q.material.envMapIntensity = .8; }); vivos[o.name] = g; } J.vivos = vivos; barra(1);
+  const [v] = await Promise.all([glb('gente/vivos.glb'), poeMapa('casarao', (k) => barra(k * .85))]); vivos = {}; for (const o of [...v.scene.children]) { o.removeFromParent(); /* a posição guardada na peça é o que a põe em pé no chão: não zerar */ const g = new THREE.Group(); g.add(o); o.traverse((q) => { if (q.isMesh) q.material.envMapIntensity = .8; }); vivos[o.name] = g; } J.vivos = vivos; barra(1);
   await fazPalcoMenu(); J.estado = 'menu'; mostra('inicio', perfil, modoIni); requestAnimationFrame(quadro); J.pronto = true; const c = new URLSearchParams(location.search).get('sala'); if (c) { mostra('amigos', perfil); $('codigo').value = limpaCodigo(c); }
 }
 
