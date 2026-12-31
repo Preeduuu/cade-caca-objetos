@@ -36,7 +36,12 @@
   <div id="telas"></div>
   <div id="cortina"><p></p></div>
 </div>
-<script type="module" src="js/main.js"></script>
+<script>
+// Se algo quebrar antes de o jogo abrir, mostra o motivo em vez de tela preta.
+function algoErrado(m) { if (window.__jogo && window.__jogo.pronto) return; const t = document.getElementById('telas'); if (t.dataset.erro) return; t.dataset.erro = 1; const sem3d = /webgl/i.test(m); t.innerHTML = '<div class="tela carrega"><p></p><small style="max-width:30ch;opacity:.7"></small></div>'; t.querySelector('p').textContent = sem3d ? 'Esse navegador está sem o 3D. Abre no Chrome ou no Safari.' : 'A fita enroscou. Fecha e abre de novo.'; t.querySelector('small').textContent = 'Se repetir, manda um print disto: ' + String(m).slice(0, 160); }
+addEventListener('error', (e) => algoErrado(e.message || 'não baixou ' + (e.target && (e.target.src || e.target.href) || ''))); addEventListener('unhandledrejection', (e) => algoErrado(e.reason && e.reason.message || e.reason));
+</script>
+<script type="module" src="js/main.js" onerror="algoErrado('não baixou js/main.js')"></script>
 <script>if (location.hostname.endsWith('github.io')) navigator.serviceWorker?.register('sw.js').catch(() => {});</script>
 </body>
 </html>
