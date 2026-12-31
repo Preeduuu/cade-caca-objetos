@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Não Pare de Gravar</title>
+<meta name="claude:search" content="Jogo de terror em 3D para celular, de esconde-esconde: as vítimas jogam com o celular em pé, como se fosse a câmera gravando, e o monstro joga com o celular deitado. Dois mapas realistas, robôs, partidas online com amigos e modo história.">
+<meta name="description" content="Terror de esconde-esconde: as vítimas filmam com o celular em pé, o monstro caça com ele deitado.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png"><link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#050506"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="importmap">{"imports":{"three":"./libs/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="tela"></canvas>
+
+  <!-- O que aparece por cima da imagem durante a partida -->
+  <div id="hud" hidden>
+    <div class="quadro"><i></i><i></i><i></i><i></i></div>
+    <div class="fitas" id="fitas"></div>
+    <div class="topo"><div class="rec"><b></b><span id="relogio">00:00:00</span></div><div class="bat" id="bat"><span>100</span><i><b></b></i></div></div>
+    <div class="fuga" id="fuga" hidden><svg viewBox="0 0 24 24"><path d="M12 3l7 9h-4v9H9v-9H5z"/></svg><span></span></div>
+    <div class="mira" id="mira" hidden><svg viewBox="0 0 100 100"><path class="c" d="M2 26V2h24M74 2h24v24M98 74v24H74M26 98H2V74"/></svg><em></em></div>
+    <div class="frestas" id="frestas"></div>
+    <div class="legenda" id="legenda"></div><div class="aviso" id="aviso"></div><div class="contagem" id="contagem"></div>
+    <div class="pad" id="pad"><i></i><b></b></div><div class="pad-guia" id="padguia"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></div>
+    <button class="acao" id="acao" hidden></button>
+    <div class="maos vitima"><button class="gravar" id="b-gravar" aria-label="Gravar"><i></i></button><button class="redondo" id="b-lanterna" aria-label="Lanterna"><svg viewBox="0 0 24 24"><path d="M8 2h8v4l-2 3v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9L8 6zM8 6h8M12 12v2"/></svg></button><button class="redondo pequeno" id="b-msg" aria-label="Mandar mensagem"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div>
+    <div class="maos monstro"><button class="garra" id="b-golpe" aria-label="Atacar"><svg viewBox="0 0 48 48"><path d="M10 8c6 9 7 20 4 32M22 6c5 10 6 22 3 36M34 8c3 9 3 20-1 31"/></svg></button><button class="poder" id="b-poder"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/><circle class="v" cx="22" cy="22" r="20"/></svg><span></span></button></div>
+    <div class="maos fantasma"><div class="energia"><i id="energia"></i></div><button id="g-derruba"><b>Derrubar</b><span>faz barulho aqui</span></button><button id="g-susto"><b>Apagar a visão</b><span>perto do monstro</span></button><button id="g-puxa"><b>Segurar</b><span>uma vez só</span></button></div>
+    <div class="conversa" id="conversa" hidden></div>
+    <div class="notas" id="notas"></div>
+    <button class="pausa" id="b-pausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+
+  <div id="telas"></div>
+  <div id="cortina"><p></p></div>
+</div>
+<script type="module" src="js/main.js"></script>
+<script>if (location.hostname.endsWith('github.io')) navigator.serviceWorker?.register('sw.js').catch(() => {});</script>
+</body>
+</html>
