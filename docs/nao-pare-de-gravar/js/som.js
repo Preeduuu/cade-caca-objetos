@@ -16,7 +16,7 @@ export class Som {
     if (!this.c) return null; const b = this.b[n]; if (!b || b.then) { if (!b) this.pega(n); return null; }
     if (pos && this.eu && Math.hypot(pos.x - this.eu.x, pos.z - this.eu.z) > alcance * 1.6) return null;
     const c = this.c, s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = tom; g.gain.value = v; s.connect(g); let f = g;
-    if (pos) { const p = c.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'linear'; p.refDistance = 1; p.maxDistance = alcance; p.positionX ? (p.positionX.value = pos.x, p.positionY.value = pos.y ?? 1, p.positionZ.value = pos.z) : p.setPosition(pos.x, 1, pos.z); g.connect(p); f = p; }
+    if (pos) { const p = c.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'linear'; p.refDistance = 1; p.maxDistance = alcance; p.positionX ? (p.positionX.value = pos.x, p.positionY.value = Number.isFinite(pos.y) ? pos.y : 1, p.positionZ.value = pos.z) : p.setPosition(pos.x, 1, pos.z); g.connect(p); f = p; }
     f.connect(this.geral); if (eco) { const e = c.createGain(); e.gain.value = eco; f.connect(e); e.connect(this.eco); } s.start(c.currentTime + quando); return { pare: (t = .2) => { try { g.gain.setTargetAtTime(0, c.currentTime, t / 3); s.stop(c.currentTime + t * 2); } catch { /* já parou */ } } };
   }
   // Susto alto: vários gritos ao mesmo tempo, por um caminho que não passa pelo compressor. O tanh impede de estourar o fone.
