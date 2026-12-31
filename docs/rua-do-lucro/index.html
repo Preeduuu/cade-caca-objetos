@@ -15,25 +15,26 @@
 <canvas id="tela"></canvas>
 <div id="marcas"></div>
 <div id="hud" hidden>
-  <div id="topo"><div id="carteira"><b id="din"></b><span id="renda"></span></div>
+  <div id="topo"><div id="carteira"><b id="din"></b><span id="renda"></span></div><button id="bVida" data-f="vida"></button>
     <div id="necs"><i id="n-fome" title="Fome"></i><i id="n-sede" title="Sede"></i><i id="n-energia" title="Energia"></i><i id="n-higiene" title="Higiene"></i><i id="n-diversao" title="Diversão"></i></div><button id="obj"></button></div>
   <div id="dir"><div id="info"><b id="hora"></b><span id="fich"></span><span id="gente"></span></div><button id="bCel" aria-label="Abrir celular"></button></div>
-  <div id="faixas"><div id="evento" hidden></div><div id="capt" hidden></div></div><div id="tanque" hidden></div>
+  <div id="faixas"><div id="faixaT" hidden></div><div id="evento" hidden></div><div id="capt" hidden></div></div><div id="fazendo" hidden><i></i></div><div id="sacola" hidden></div><div id="tanque" hidden></div>
   <div id="joy"><i></i></div>
-  <div id="botoes"><button id="bCarro" aria-label="Carro" hidden></button><button id="bCorre" aria-label="Correr"></button><button id="bPulo" aria-label="Pular"></button><button id="bUsar" aria-label="Usar item" hidden></button></div>
+  <div id="botoes"><button id="bCarro" aria-label="Carro" hidden></button><button id="bCorre" aria-label="Correr"></button><button id="bPulo" aria-label="Pular"></button><button id="bUsar" aria-label="Usar item" hidden></button><button id="bAgacha" aria-label="Agachar"></button><button id="bSenta" aria-label="Sentar" hidden></button></div>
   <button id="bAcao" hidden></button>
   <div id="barraI" hidden></div>
   <div id="decoB" hidden><button data-f="decoGira">Girar</button><button data-f="decoPoe" class="poe">Pôr aqui</button><button data-f="decoFim">Sair</button></div>
-  <div id="teclas">WASD anda, Shift corre, Espaço pula, E usa, Q item na mão, F carro, Tab celular, M mapa</div>
+  <div id="teclas">WASD anda, Shift corre, Espaço pula, E usa, Q item na mão, F carro, C agacha, X senta, Tab celular, M mapa</div>
 </div>
 <div id="sono"></div>
+<section id="turno"></section>
 <section id="painel"></section>
 <section id="mini"></section>
 <section id="criar"></section>
-<section id="inicio" class="aberto"><div class="placa"><span>Rua do</span><b>Lucro</b></div><div class="lado"><p class="abre">Varrendo a calçada...</p><div class="carrega"><i></i></div></div></section>
+<section id="inicio" class="aberto"><img class="logo" src="logo.png" alt="Rua do Lucro"><div class="lado"><p class="abre">Varrendo a calçada...</p><div class="carrega"><i></i></div></div></section>
 <div id="avisos" aria-live="polite"></div>
 </div>
 <script src="libs/three.min.js"></script>
-<script src="js/dados.js"></script><script src="js/som.js"></script><script src="js/mundo.js"></script><script src="js/obj.js"></script><script src="js/gente.js"></script><script src="js/estado.js"></script><script src="js/rede.js"></script><script src="js/lotes.js"></script><script src="js/minijogos.js"></script><script src="js/ui.js"></script><script src="js/itens.js"></script><script src="js/main.js"></script>
+<script src="js/dados.js"></script><script src="js/dados-vida.js"></script><script src="js/som.js"></script><script src="js/mundo.js"></script><script src="js/papo.js"></script><script src="js/obj.js"></script><script src="js/gente.js"></script><script src="js/estado.js"></script><script src="js/rede.js"></script><script src="js/lotes.js"></script><script src="js/minijogos.js"></script><script src="js/ui.js"></script><script src="js/itens.js"></script><script src="js/interior.js"></script><script src="js/salas.js"></script><script src="js/trabalho.js"></script><script src="js/vida.js"></script><script src="js/casa.js"></script><script src="js/onibus.js"></script><script src="js/main.js"></script>
 </body>
 </html>

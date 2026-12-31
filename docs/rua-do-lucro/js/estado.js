@@ -2,9 +2,9 @@
 let S = null;
 const novoSave = () => ({v:1, nome:'', look:lookNovo(), closet:[], din:20, nec:{fome:62,sede:70,energia:88,higiene:85,diversao:65}, xp:0, combo:0, alvara:0,
   lote:-1, tipo:null, b:Array(30).fill(0), est:Array(10).fill(1), crew:{}, slots:Array.from({length:10},()=>[]), estoque:100, caixa:0, estrelas:0, fichas:1, pity:0, giros:0, auto:1,
-  carros:[], carro:-1, tanque:0, casa:0, carteira:{}, fac:null, rep:0, passo:0, st:{}, dia:null, mochila:{}, mao:null, deco:[], ps:null, buff:{}, visto:{}, pos:[0,30,0], ts:0, criado:Date.now()});
+  carros:[], carro:-1, tanque:0, casa:0, carteira:{}, fac:null, rep:0, passo:0, st:{}, dia:null, mochila:{}, mao:null, deco:[], ps:null, buff:{}, visto:{}, pos:[0,30,0], ts:0, vida:null, casaM:null, frio:{}, casaT:0, criado:Date.now()});
 const mig = s => Object.assign(novoSave(), s);
-const custoObra = i => Math.round(OBRAS[i].custo * Math.pow(ESCADA, S.estrelas));
+const custoObra = i => Math.round(OBRAS[i].custo * Math.pow(ESCADA, S.estrelas) * (Vida.tem('engenharia') ? .85 : 1));
 const multNivel = n => (1 + .25*(n-1)) * Math.pow(2, [10,25,50,75,100].filter(x => n >= x).length);
 const vagasEst = n => 1 + [10,25,50].filter(x => n >= x).length;
 const custoNivel = e => Math.round(Math.max(20, OBRAS[OBRA_EST[e]].custo) * .3 * Math.pow(1.19, S.est[e]-1) * Math.pow(ESCADA, S.estrelas));
@@ -18,7 +18,7 @@ const meusBairros = () => S.fac ? BAIRROS.filter((_, i) => Rede.W['b:'+i]?.[1] =
 function producao(st = S, puro = false) {
   if (!st.tipo || !st.b[0]) return {liq:0, sal:0, est:[], gente:0};
   const ids = st.slots.flat(), lid = ids.filter(i => FUNC[i].t === 'lider').length, car = ids.filter(i => FUNC[i].t === 'carisma').length; let m = TIPOS[st.tipo].bonus * Math.pow(3, st.estrelas) * (1+.02*lid) * (1+.03*car) * (1+CASA_BON[st.casa]);
-  OBRAS.forEach((o, i) => { if (st.b[i] && o.m) m *= o.m; }); if (!st.b[OBRA_K.copa]) m *= .92; m *= bonusDeco(st);
+  OBRAS.forEach((o, i) => { if (st.b[i] && o.m) m *= o.m; }); if (!st.b[OBRA_K.copa]) m *= .92; m *= bonusDeco(st); if (st.vida?.dipl.includes('administracao')) m *= 1.1;
   if (!puro) { const n = st.nec, h = (n.fome+n.sede+n.energia+n.higiene+n.diversao)/500; m *= .8 + h*.35; if (bufAtivo('propaganda')) m *= 1.25; if (bufAtivo('energia')) m *= 1.15; m *= 1+.05*meusBairros(); const e = evento(); if (e && !(e.luz && st.b[OBRA_K.solar])) m *= e.m; if (st.estoque <= 0) m *= .25; if ((st.buff.sabotado||0) > Date.now()) m *= st.b[OBRA_K.epi] ? .8 : .5; if ((st.buff.ajuda||0) > Date.now()) m *= 1.2; }
   let liq = 0, sal = 0; const est = []; for (let e = 0; e < 10; e++) { if (!st.b[OBRA_EST[e]]) { est.push(0); continue; } let w = 0, s = 0; for (const id of st.slots[e]) { const f = forca(id, st); w += f; s += FUNC[id].t === 'economico' ? 0 : f*RAR[FUNC[id].r].sal; } if (!w && e < 2) w = .35; const p = BASE_EST[e]*multNivel(st.est[e])*m; est.push((w-s)*p); liq += (w-s)*p; sal += s*p; }
   return {liq, sal, est, gente:ids.length}; }

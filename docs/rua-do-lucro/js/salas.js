@@ -1,0 +1,144 @@
+/* SALAS.JS — a planta de cada lugar. Cada função devolve uma Sala; "monta" põe móveis, usos e gente.
+   Medidas em metros. O centro da sala é 0,0 e a porta fica no lado +z. */
+const sala = (id, nome, w, d, tema, monta, mais = {}) => Object.assign(new Sala(id, w, d, tema), {nome, monta}, mais);
+const corTipo = k => '#' + TIPOS[k].cor.toString(16).padStart(6,'0');
+const servico = (k, x = 1) => Math.round(TIPOS[k].preco*1.4*x);
+/* uso pago: cobra e só então faz */
+const pago = (pr, f) => () => { if (pagar(pr)) { Som.caixa(); f(); } };
+const vagaTxt = k => `Trabalhar: ${Vida.cargo(k).n}`;
+
+const SALAS = {
+  /* ---------- SUPERMERCADO: carrinho, prateleiras e caixa ---------- */
+  mercado() { return sala('mercado', 'Supermercado', 38, 28, {cor:corTipo('mercado'), piso:'#eef0ec', parede:'#f3f1e6', rodape:'#2f9e58'}, s => {
+    const linhas = [[-9,['arroz','feijao','macarrao','biscoito']],[-4.5,['pao','mel','ovos','sabonete']],[0,['refri','agua','flores','lanterna']]];
+    for (const [z,l] of linhas) l.forEach((id,i) => Compras.gondola(s, -11+i*4.4, z, id));
+    ['leite','queijo','carne','peixe'].forEach((id,i) => Compras.freezer(s, -12+i*5.2, -13.2, id)); ['tomate','alface','laranja','pimentao','melancia','abacaxi'].forEach((id,i) => Compras.banca(s, 13.6 + (i%2)*2.9, -9.5+(i>>1)*4, id));
+    s.placa('Hortifruti', 15, 3.2, -11.9, 5, .9, 0, '#2f9e58'); s.placa('Frios e Açougue', -4, 3.5, -13.92, 7, .9, 0, '#c21f27');
+    s.movel('caixa', 5, 7.5, 1); s.movel('caixa', 10, 7.5, 1); s.ob('wooden_pallet', -16.6, 0, -6, 0, 1.2).ob('refrigerator', 17.9, 0, 6, -Math.PI/2, 1.2);
+    for (let i=0;i<4;i++) Compras.carro(s.m, -14.5, 10.6-i*.55); s.col(-14.5, 9.8, 1, 2.6, 1); s.uso(-13.2, 9.6, 2.2, 'Pegar um carrinho', () => Compras.pegar(), 'cesta'); s.movel('balcao', -16, 3, 1, '#c21f27'); s.placa('Padaria do Zé', -18.9, 3, 3, 4, .8, Math.PI/2, '#a8141b'); s.uso(-14.6, 3, 2, 'Café e rosquinha: R$ 15', pago(15, () => { sacia({fome:28, energia:14, sede:10}); soma('comeu'); aviso('Café coado na hora', 'bom'); }), 'garfo');
+    s.uso(3.9, 7.5, 1.9, 'Passar no caixa', () => Compras.passar(), 'cesta'); s.uso(8.9, 7.5, 1.5, 'Passar no caixa', () => Compras.passar(), 'cesta'); s.uso(11.4, 7.6, 1.5, vagaTxt('mercado'), () => Turno.comecar('mercado', {caixa:[10,7.5], fila:[8.7,6.6]}), 'cel');
+    s.vaga(6.1, 7.6, -Math.PI/2); s.vaga(-17.2, 3, Math.PI/2); s.vaga(-7, -11, Math.PI, 'trab', [[-7,-11.2,Math.PI,'trab',8],[4,-11.2,Math.PI,'trab',6],[4,-6.8,0,'trab',7],[-10,-6.8,Math.PI,'trab',6]]);
+  }, {fregueses:[[-11,-2.2,0,'fala',4],[6,-2.2,Math.PI,'zap',5],[9.8,-6.8,Math.PI/2,'',3],[-14,-6.8,0,'zap',4],[-14,2.6,0,'',2],[3.6,3.2,0,'fala',3]], extrasGente:5}); },
+
+  /* ---------- RESTAURANTE: sentar, pedir e trabalhar servindo ---------- */
+  restaurante() { return sala('restaurante', 'Restaurante', 28, 22, {cor:corTipo('restaurante'), piso:'#b98a5e', matPiso:'madeira', parede:'#f0dfc6', rodape:'#6b2a22'}, s => {
+    s.mesas = [[-9,5],[-3.5,5],[3.5,5],[9,5],[-9,0],[9,0],[-3.5,-.5],[3.5,-.5]]; s.mesas.forEach(([x,z],i) => { s.movel('mesa1', x, z); s.uso(x, z+1.2, 1.6, 'Sentar e pedir', () => Servir.sentar(s, i), 'garfo'); });
+    for (const x of [-7,-2.4,2.4,7]) s.movel('balcao', x, -5.6, 0, '#7d1f2b'); s.movel('fogao', -5, -9.9); s.movel('forno', 1, -9.6, 0); s.movel('geladeira', 7, -10.2); s.movel('fogao', -9.6, -9.9); s.placa('Cozinha', 0, 3.4, -10.9, 5, .9, 0, '#7d1f2b');
+    s.janela(-13.95, 1, 3, 6, 2.2, 1).janela(13.95, 1, 3, 6, 2.2, 1); s.ob('potted_lucky_bamboo', -13, 0, 9.8, 0, 2).ob('potted_lucky_bamboo', 13, 0, 9.8, 1, 2).ob('grand_piano', 11.6, 0, -4.6, -1, 1); usoCasa(s, 'piano', 10.4, -3.4); s.uso(-9.4, -4.4, 1.8, vagaTxt('restaurante'), () => Turno.comecar('restaurante', {lugares:s.mesas.map(m => [m[0], m[1]-1.1]), balcao:[[-7,-4.6],[-4.7,-4.6],[-2.4,-4.6],[2.4,-4.6],[4.7,-4.6],[7,-4.6]]}), 'cel'); s.usos.at(-1).x = s.cx-11.4;
+    s.vaga(-5, -8.7, Math.PI); s.vaga(1, -7.8, Math.PI); s.vaga(0, 2.4, 0, '', [[-6,2.4,0,'fala',3],[0,-4.4,Math.PI,'trab',4],[6,2.4,0,'fala',4],[0,2.4,0,'',2]]); [[-9,0],[3.5,5],[9,0]].forEach(([x,z],i) => s.pessoa({x, z:z-.98, r:0, a:'senta', senta:1, y:.02}));
+  }); },
+
+  /* ---------- LOJA DE ROUPAS ---------- */
+  roupas() { return sala('roupas', 'Loja de Roupas', 26, 20, {cor:corTipo('roupas'), piso:'#f1e8ea', parede:'#fbeff3', rodape:'#d94f8a'}, s => {
+    for (const x of [-10,-6]) for (const z of [-6,-1.5,3]) s.movel('arara', x, z); s.movel('manequim', 0, -9); s.movel('manequim', 6, -9); s.movel('prateleira', 11.8, -5, 1, '#f4f5f6').movel('prateleira', 11.8, 0, 1, '#f4f5f6'); s.tapete(3, -1.5, 5, 5, '#f7d6e2', '#d94f8a'); s.m.cil(3,0,-1.5,1.1,.12,'#ffffff','granito'); for (const x of [.6,5.4]) s.ob('window_curtains', x, 0, -3.8, 0, 1);
+    s.uso(3, -1.5, 2.4, 'Provar roupas', () => { const p = Jogo.p; p.x = s.cx+3; p.z = s.cz-1.5; UI.loja('roupas'); p.r = p.dir = 0; }, 'camisa'); s.movel('caixa', 8, 6, 1); s.uso(6.8, 6, 1.6, 'Ver aliança e acessórios', () => UI.vitrine('shopping', 'Vitrine'), 'camisa'); s.uso(9.4, 6, 1.6, vagaTxt('roupas'), () => Turno.comecar('roupas', {caixa:[8,6], fila:[6.7,5.1]}), 'cel');
+    s.vaga(9.1, 6.1, -Math.PI/2); s.vaga(-8, .8, 0, '', [[-8,.8,0,'trab',5],[-3.6,-4,Math.PI/2,'fala',4],[-8,5,Math.PI,'trab',5]]);
+  }, {fregueses:[[-8,-3.8,0,'zap',5],[-3.6,1,-1.5,'',4],[3,-7,Math.PI,'fala',5],[10,-2.5,1.5,'',4]], extrasGente:3}); },
+
+  /* ---------- ACADEMIA ---------- */
+  academia() { return sala('academia', 'Academia', 30, 22, {cor:corTipo('academia'), piso:'#3b4047', parede:'#e9e4da', rodape:'#e2762b'}, s => {
+    const treino = (t, e, f) => () => { if (!bufAtivo('passe')) return aviso('Pague a diária na recepção primeiro', 'ruim'); if (S.nec.energia < 12) return aviso('Sem energia para treinar. Durma ou coma algo', 'ruim'); if (usou(t)) Vida.faz(t === 'esteira' ? 'corre' : 'trab', 5, {energia:-9, higiene:-10, diversao:6}, {forma:f, saude:2}); };
+    [[-11,-7,'esteira'],[-7.5,-7,'esteira'],[-4,-7,'esteira']].forEach(([x,z,k]) => { s.movel(k,x,z); s.uso(x, z+1.6, 1.6, 'Correr na esteira', treino('esteira',9,3), 'corre'); }); s.movel('halteres', 2, -10); s.uso(2, -8.8, 1.7, 'Levantar halteres', treino('halteres',9,3), 'halter'); for (const x of [6,9.5]) { s.movel('banco', x, -6.5); s.uso(x, -4.8, 1.6, 'Fazer supino', treino('supino',9,4), 'halter'); } s.movel('ringue', 9, 2); s.uso(6.6, 2, 1.7, 'Treinar luta', treino('luta',9,4), 'soco'); s.movel('capsula', -10.5, 2);
+    s.uso(-8.4, 2, 1.5, 'Fazer yoga', treino('yoga',5,2), 'saude'); for (let i=0;i<4;i++) s.ob('metal_school_locker', -14.4, 0, -4+i*.62, Math.PI/2, 1); s.movel('chuveiro', -13.8, 6.4, 1); s.uso(-12.6, 6.4, 1.5, 'Tomar banho', USOS.banho[2], 'banho'); s.m.cx(0,1.2,-10.94,16,2.2,.05,'#cfe3ea','espelho');
+    s.movel('balcao', 5.5, 8, 1); s.uso(4, 8, 1.8, `Pagar diária: ${grana(servico('academia'))}`, pago(servico('academia'), () => { S.buff.passe = Date.now()+900000; S.buff.folego = Date.now()+300000; aviso('Passe liberado por 15 minutos', 'bom'); }), 'ficha'); s.uso(7.2, 8, 1.7, vagaTxt('academia'), () => Turno.comecar('academia'), 'cel'); s.vaga(6.5, 8, -Math.PI/2); s.vaga(0, -4, 0, '', [[-7.5,-4.6,Math.PI,'fala',5],[2,-7.6,Math.PI,'fala',5],[6,-3.6,Math.PI,'fala',5]]); s.pessoa({x:-11, z:-6.9, r:Math.PI, a:'esteira', v:3.8, y:.28}); s.pessoa({x:9, z:1.4, r:0, a:'trab', y:.42}); s.pessoa({x:9, z:2.7, r:Math.PI, a:'trab', y:.42});
+  }, {fregueses:[[2,-8.4,Math.PI,'trab',7],[-1,1,0,'bebe',4],[9.5,-4.4,Math.PI,'trab',6]], extrasGente:2}); },
+
+  /* ---------- CONCESSIONÁRIA: os carros estão no salão ---------- */
+  concessionaria() { return sala('concessionaria', 'Concessionária', 40, 26, {cor:corTipo('concessionaria'), piso:'#dfe3e7', parede:'#f3f4f5', rodape:'#d2412f', h:5}, s => {
+    CARROS.forEach((c,i) => { const x = -15.2+(i%5)*7.6, z = i < 5 ? -7.5 : 1.2; s.m.cil(x,0,z,3.1,.12,'#f7f7f5','metal'); s.ob(c.f, x, .12, z, .6, .92, c.cor); s.placa(c.n, x, .75, z+3.3, 2.6, .5, 0, '#1a1512', '#ffd21f'); s.uso(x, z+3.4, 2, () => S.carros.includes(i) ? `${c.n}: é seu` : `Ver ${c.n}: ${grana(c.pr)}`, () => UI.carro(i), 'carro'); });
+    s.movel('pc', 14, 9.4, 0); s.uso(14, 11, 1.7, vagaTxt('concessionaria'), () => Turno.comecar('concessionaria'), 'cel'); s.movel('sofa', -14, 10, 0); usoCasa(s, 'sofa', -14, 11.2); s.vaga(14, 8.2, 0); s.vaga(0, 5.5, 0, '', [[-7,5.6,Math.PI,'fala',5],[8,5.6,Math.PI,'fala',5],[0,-3,Math.PI,'zap',4]]);
+  }, {fregueses:[[-11,5.4,Math.PI,'zap',5],[4,5.4,Math.PI,'fala',5],[12,-3.4,Math.PI,'',5]], extrasGente:3}); },
+
+  /* ---------- ESTÚDIO DE JOGOS ---------- */
+  estudio() { return sala('estudio', 'Estúdio de Jogos', 28, 20, {cor:corTipo('estudio'), piso:'#3a3550', parede:'#e8e3f4', rodape:'#7a4bd6'}, s => {
+    for (const x of [-10,-5.5,-1]) { s.movel('pc', x, -6); s.movel('pc', x, -1.5); } for (const x of [6,10]) { s.movel('arcade', x, -8.6); s.uso(x, -7.2, 1.8, 'Jogar fliperama: R$ 5', pago(5, () => Vida.faz('trab', 4, {diversao:40}, {feliz:2})), 'jogo'); } s.movel('capsula', 10.5, -1); s.uso(8.5, -1, 1.7, `Experimentar VR: ${grana(servico('estudio'))}`, pago(servico('estudio'), () => { S.buff.propaganda = Date.now()+300000; Vida.faz('danca', 5, {diversao:100}, {feliz:4}); }), 'olho'); s.movel('rack', 3, -9.2); s.movel('sofa', 10, 5, 3, '#7a4bd6'); usoCasa(s, 'sofa', 9, 5); s.movel('tv', 4.4, 5, 1); s.uso(-10, 4, 2.2, vagaTxt('estudio'), () => Turno.comecar('estudio'), 'cel'); s.ob('rolling_whiteboard', -12, 0, 3, Math.PI/2, 1.1);
+    [[-10,-7.2],[-5.5,-7.2],[-10,-2.7]].forEach(([x,z],i) => s.vaga(x, z, 0, 'trab')); s.pessoa({x:6, z:-7.2, r:Math.PI, a:'trab'});
+  }); },
+
+  /* ---------- HOTEL ---------- */
+  hotel() { return sala('hotel', 'Hotel', 28, 20, {cor:corTipo('hotel'), piso:'#e6d9c4', parede:'#f1e6d2', rodape:'#3467c9', h:5}, s => {
+    s.tapete(0, 3, 5, 10); s.movel('balcao', -2, -6, 0, '#6b4d33').movel('balcao', 2, -6, 0, '#6b4d33'); s.ob('silver_desk_bell', .2, 1.08, -5.8, 0, 1.6); const pr = servico('hotel'); s.uso(0, -4.7, 2, `Dormir no quarto: ${grana(pr)}`, pago(pr, () => { S.nec.higiene = Math.min(100, S.nec.higiene+60); Acao.dormir(1); }), 'cama'); s.uso(-4.8, -5, 1.6, vagaTxt('hotel'), () => Turno.comecar('hotel', {lugares:[[-10,3.4],[-10,-1.6],[10.4,3.4],[10.4,-1.6]], balcao:[[-11,-8],[-9.4,-8],[-7.8,-8],[7.8,-8],[9.4,-8],[11,-8]]}), 'cel');
+    for (const [x,z,g] of [[-10,4.6,2],[-10,-.4,2],[10.4,4.6,2],[10.4,-.4,2]]) { s.movel('sofa', x, z, g, '#3467c9'); usoCasa(s, 'sofa', x, z-1.2, 1.4); } for (const x of [-6.6,6.6]) s.ob('passenger_elevator_cabin', x, 0, -9.1, 0, 1.15).col(x, -9.1, 2.3, 1.6, 3); for (const x of [-9.4,9.4]) s.m.cx(x,0,-9.3,5.4,.95,.7,'#8a6544','madeira'), s.col(x,-9.3,5.4,.7); s.ob('grand_piano', 8, 0, 7.6, 2.4, 1); usoCasa(s, 'piano', 6.4, 7); s.ob('potted_lucky_bamboo', -13, 0, 9, 0, 2.2).ob('stone_fireplace', -13.4, 0, 1.4, Math.PI/2, 1); usoCasa(s, 'lareira', -11.8, 1.4);
+    s.vaga(-2, -7.1, 0); s.vaga(2, -7.1, 0); s.pessoa({x:10.4, z:-.5, r:Math.PI, a:'senta'}); s.pessoa({x:-9.6, z:4.5, r:Math.PI, a:'senta'});
+  }, {fregueses:[[0,6,0,'zap',4],[3,1,0,'fala',4],[-3,-3,Math.PI,'',3]], extrasGente:2}); },
+
+  /* ---------- CLÍNICA ---------- */
+  clinica() { return sala('clinica', 'Clínica', 28, 20, {cor:corTipo('clinica'), piso:'#eef4f4', parede:'#e6f3f4', rodape:'#2aa6b8'}, s => {
+    s.leitos = [[-11,-7],[-5.5,-7],[0,-7],[5.5,-7]]; s.leitos.forEach(([x,z],i) => { s.movel('maca', x, z); if (i < 3) s.m.cx(x+2.75,0,-7.6,.06,2.2,4.4,'#cdeaee','reboco'), s.col(x+2.75,-7.6,.1,4.4); }); const pr = servico('clinica'); s.uso(0, -5.4, 1.8, `Consulta completa: ${grana(pr)}`, pago(pr, () => { S.buff.saude = Date.now()+900000; Vida.faz('', 4, {energia:35, higiene:30}, {saude:18}); aviso('Exames em dia. Plano de saúde por 15 min', 'bom'); }), 'saude'); s.uso(-11, -5.4, 1.6, `Fisioterapia: ${grana(pr*.6)}`, pago(pr*.6, () => Vida.faz('trab', 4, {energia:15}, {saude:8, forma:2})), 'saude');
+    s.movel('balcao', 9.5, 3, 1); s.uso(8.2, 3, 1.7, 'Farmácia', () => UI.vitrine('farmacia', 'Farmácia'), 'saude'); s.uso(11, 3, 1.5, vagaTxt('clinica'), () => Turno.comecar('clinica', {lugares:s.leitos.map(l => [l[0], l[1]+1.7]), balcao:[[-11,8.4],[-9.4,8.4],[-7.8,8.4],[-6.2,8.4],[-4.6,8.4],[-3,8.4]]}), 'cel'); s.m.cx(-7,0,9.4,9.4,.95,.7,'#bfe3e8','pintura'); s.col(-7,9.4,9.4,.7); s.ob('anatomical_human_skeleton', 12.9, 0, -8.6, -.6, 1).ob('first_aid_kit', 10.9, 0, -9.4, 0, 1.6).ob('kitchen_sink', 9.6, .8, -9.5, 0, 1); s.m.cx(9.6,0,-9.5,1.6,.85,.7,'#ffffff'); s.uso(12.2, -7.4, 1.7, 'Estudar o esqueleto', () => usou('esq') && Vida.faz('zap', 3, {}, {intel:2}), 'livro'); for (let i=0;i<4;i++) s.movel('poltrona', -12.8, -1+i*1.3, 1, '#2aa6b8');
+    s.vaga(-5.5, -5.4, Math.PI); s.vaga(10.6, 3, -Math.PI/2); s.pessoa({x:-5.5, z:-7, r:0, y:.72, a:'dorme'}); s.pessoa({x:-12.7, z:-1, r:Math.PI/2, a:'senta'}); s.pessoa({x:-12.7, z:1.6, r:Math.PI/2, a:'senta'});
+  }); },
+
+  /* ---------- CORRETORA ---------- */
+  corretora() { return sala('corretora', 'Corretora', 26, 18, {cor:corTipo('corretora'), piso:'#d8dce2', parede:'#dfe6ee', rodape:'#1f3a5f'}, s => {
+    for (const x of [-8,-3,3,8]) s.movel('painel', x, -8.4); s.placa('Bolsa ao vivo', 0, 3.5, -8.9, 6, .8, 0, '#1f3a5f'); for (const x of [-8,-3,3,8]) { s.movel('pc', x, -3.5); s.uso(x, -2, 1.7, 'Abrir a bolsa', () => UI.bolsa(), 'grafico'); } s.movel('cofre', 11, 3, 3); s.uso(-10, 4, 2, vagaTxt('corretora'), () => Turno.comecar('corretora'), 'cel'); s.movel('mesaJantar', 5, 4.6, 0, '#1f3a5f'); s.vaga(-8, -4.7, 0); s.vaga(3, -4.7, 0); s.vaga(8, -4.7, 0); s.pessoa({x:5.5, z:3.8, r:0, a:'senta'});
+  }, {fregueses:[[-3,-6.6,Math.PI,'zap',6],[0,1,0,'fala',5]], extrasGente:2}); },
+
+  /* ---------- PREFEITURA ---------- */
+  prefeitura() { return sala('prefeitura', 'Prefeitura', 28, 20, {cor:'#b08a4a', piso:'#e9dfc8', matPiso:'granito', parede:'#f3ead4', rodape:'#8a6a35', h:5.4}, s => {
+    s.tapete(0, 3.4, 4, 11, '#8a1f2b'); for (const x of [-9,9]) for (const z of [-4,3]) s.ob('greek_marble_column', x, 0, z, 0, 1.3); s.movel('balcao', -5, -6.5, 0, '#6b4d33').movel('balcao', 0, -6.5, 0, '#6b4d33').movel('balcao', 5, -6.5, 0, '#6b4d33'); s.placa('Alvará e Dados', -5, 3, -9.9, 4.4, .7, 0, '#8a6a35').placa('Negócios à Venda', 0, 3, -9.9, 4.4, .7, 0, '#8a6a35').placa('Cartório', 5, 3, -9.9, 4.4, .7, 0, '#8a6a35');
+    s.uso(-5, -5.2, 1.8, 'Alvará: rolar os dados', () => UI.prefeitura(), 'dado'); s.uso(0, -5.2, 1.8, 'Comprar ou vender empresa', () => UI.negocios(), 'predio'); s.uso(5, -5.2, 1.8, 'Meus documentos', () => UI.vida(), 'gente'); s.ob('wooden_podium_lectern', -11.8, 0, -8, .5, 1.1).ob('town_clock_tower', 12, 0, -8, 0, .13).ob('floor_standing_globe', 12, 0, 7.6, 0, 1.2); s.movel('bancoIgreja', -11.6, 6.6, 1).movel('bancoIgreja', 11.6, 1, 3); for (const x of [-5,0,5]) s.vaga(x, -7.6, 0);
+  }, {fregueses:[[-5,-1.8,Math.PI,'zap',5],[5,-1.8,Math.PI,'fala',5],[0,6,0,'',2]], extrasGente:3}); },
+
+  /* ---------- POSTO: conveniência ---------- */
+  posto() { return sala('posto', 'Conveniência do Posto', 16, 11, {cor:corTipo('posto'), piso:'#eceae2', parede:'#f7f0d8', rodape:'#f0b429'}, s => {
+    Compras.gondola(s, -3.4, -.4, 'biscoito', 1); Compras.gondola(s, 1.2, -.4, 'refri', 1); Compras.freezer(s, -4.6, -4.9, 'agua', 1); Compras.freezer(s, .4, -4.9, 'leite', 1); s.movel('balcao', 5.6, -1, 3, '#f0b429'); s.uso(4.3, -1, 1.6, 'Café e pão de queijo: R$ 12', pago(12, () => { sacia({fome:24, energia:14}); soma('comeu'); }), 'garfo'); s.uso(5.4, 2, 1.7, vagaTxt('posto'), () => { Interior.sair().then(() => Turno.comecar('posto')); }, 'bomba'); s.uso(-6.4, 2, 1.7, 'Usar o banheiro', USOS.vaso[2], 'banho'); s.ob('porcelain_toilet', -7.3, 0, 2, Math.PI/2, 1); s.vaga(6.9, -1, -Math.PI/2);
+  }, {fregueses:[[-1,1.8,Math.PI,'zap',5],[3,-3,Math.PI,'',4]], extrasGente:1}); },
+
+  /* ---------- USINA ---------- */
+  usina() { return sala('usina', 'Usina de Energia', 30, 20, {cor:corTipo('usina'), piso:'#c9cdc9', parede:'#dfe6e2', rodape:'#f0b429', h:5.4}, s => {
+    s.movel('painel', -6, -9).movel('painel', -2.4, -9).movel('painel', 1.2, -9); s.movel('pc', -4, -5.6); s.movel('gerador', 9.5, -7, 0).movel('gerador', 9.5, -2, 0); s.movel('trafo', -12, -6).movel('trafo', -12, -1.6); s.movel('rack', 11, 5, 3); for (let i=0;i<3;i++) s.ob('industrial_gas_cylinder', -13.6+i*.6, 0, 5, i, 1); for (let i=0;i<4;i++) s.ob('hard_hat', -13.4+i*.5, 1.5, 8.6, 0, 1.2, ['#ffd21f','#ffffff','#e2762b','#ffffff'][i]); s.m.cx(-12.6,1.42,8.6,2.4,.06,.4,'#8a6544','madeira'); for (const x of [5.6]) for (let z=-9;z<1;z+=1.2) s.m.cx(x,0,z,.08,1,.08,'#f0b429'); s.m.cx(5.6,.95,-4,.08,.08,11,'#f0b429'); s.col(5.6,-4,.2,11);
+    s.uso(-4, -4, 1.9, vagaTxt('usina'), () => Turno.comecar('usina'), 'raio'); s.uso(-6, -7.6, 1.6, 'Ler o painel de carga', () => usou('carga') && Vida.faz('zap', 3, {}, {intel:2}), 'grafico'); const pr = servico('usina'); s.movel('balcao', 0, 5, 0); s.uso(0, 6.4, 1.8, `Plano de energia: ${grana(pr)}`, pago(pr, () => { S.buff.energia = Date.now()+600000; aviso(BUFFS.energia.n, 'bom'); }), 'raio'); s.vaga(-4, -6.8, 0); s.vaga(0, 3.9, 0); s.vaga(3, -1, 0, '', [[3.6,-7.6,Math.PI,'trab',6],[-10,-3.9,-1.5,'trab',6],[3,2,0,'zap',3]]);
+  }); },
+
+  /* ---------- FACULDADE ---------- */
+  faculdade() { return sala('faculdade', 'Faculdade Gonçalves Dias', 34, 24, {cor:'#1746a8', piso:'#ddd3c2', matPiso:'madeira', parede:'#eef0f4', rodape:'#1746a8', h:5}, s => {
+    s.ob('rolling_whiteboard', -9, 0, -10.6, 0, 1.6).ob('wooden_podium_lectern', -5.6, 0, -9.4, -.4, 1); for (let l=0;l<3;l++) for (let c=0;c<4;c++) { const x = -14.4+c*3.4, z = -6.4+l*3; s.m.cx(x,.7,z,1.5,.05,.7,'#d9b98a','madeira'); for (const a of [-.65,.65]) s.m.cx(x+a,0,z,.05,.7,.6,'#2a2e33'); s.ob('office_desk_chair', x, 0, z+.95, Math.PI, .85); s.col(x,z,1.5,.7); } s.uso(-9, 4, 3, 'Assistir aula', () => UI.estudos(), 'livro'); s.uso(-9, -8, 2.2, 'Ver os cursos', () => UI.estudos(), 'livro');
+    s.m.cx(3.4,0,-5,.2,5,14,'#eef0f4','reboco'); s.col(3.4,-5,.3,14,5); for (let i=0;i<5;i++) { s.movel('estante', 5.4+i*2.3, -11.3); } for (const z of [-7,-3.6]) { s.movel('estante', 9, z); s.movel('estante', 11, z); } s.uso(10, -9, 3.4, 'Ler na biblioteca', USOS.estante[2], 'livro'); s.placa('Biblioteca', 10, 3.6, -11.9, 5, .9, 0, '#1746a8'); s.movel('mesaJantar', 12, 2, 0, '#1746a8'); s.ob('floor_standing_globe', 15.6, 0, -1, 0, 1.4).ob('anatomical_human_skeleton', 15.8, 0, 5.4, -1.2, 1).ob('brass_refracting_telescope', 15, 0, 9.6, 2.6, 1.1); usoCasa(s, 'telescopio', 13.8, 8.6); s.movel('cafe', 6.6, 9.4, 2); s.uso(6.6, 7.4, 1.8, 'Lanche da cantina: R$ 10', pago(10, () => { sacia({fome:35, sede:20}); soma('comeu'); }), 'garfo');
+    s.vaga(-8, -9.2, 0, 'fala'); s.vaga(10, -5.3, 0, 'zap'); for (const [c,l] of [[0,0],[2,0],[1,1],[3,1]]) s.pessoa({x:-14.4+c*3.4, z:-6.4+l*3+.85, r:Math.PI, a:'senta'});
+  }, {fregueses:[[0,8,0,'zap',5],[8,5,0,'fala',5]], extrasGente:2}); },
+
+  /* ---------- BANCO ---------- */
+  banco() { return sala('banco', 'Banco do Cais', 24, 18, {cor:'#0b5a7a', piso:'#e3e6e8', matPiso:'granito', parede:'#e9eef0', rodape:'#0b5a7a', h:5}, s => {
+    for (const x of [-7,-2.4,2.4]) { s.movel('balcao', x, -5.4, 0, '#0b5a7a'); s.vaga(x, -6.5, 0); s.uso(x, -4.1, 1.8, 'Falar com o caixa do banco', () => UI.banco(), 'cofre'); } s.movel('cofre', 8.6, -7.6, 0); s.m.cx(6.2,0,-6.4,.1,2.6,5,'#c9d6dc','vidro'); s.col(6.2,-6.4,.2,5,3); for (const x of [-10.8,-9.6,-8.4]) { s.m.cx(x,0,8.6,.9,1.7,.5,'#0b5a7a','pintura'); s.m.cx(x,1,8.33,.6,.4,.02,'#7ee0ff','brilho'); } s.col(-9.6,8.6,3.4,.6); s.uso(-9.6, 7.4, 2, 'Caixa eletrônico', () => UI.banco(), 'cofre'); s.movel('sofa', 9.6, 3, 3, '#0b5a7a'); usoCasa(s, 'sofa', 8.6, 3); s.pessoa({x:4.2, z:7.4, r:Math.PI, look:{p:'Security_Male_01',ac:0}});
+  }, {fregueses:[[-7,-3.4,Math.PI,'zap',7],[2.4,-3.4,Math.PI,'fala',6],[0,3,0,'',3]], extrasGente:3}); },
+
+  /* ---------- IMOBILIÁRIA: casa, terreno e empresa pronta ---------- */
+  imobiliaria() { return sala('imobiliaria', 'Casa & Negócio Imóveis', 22, 16, {cor:'#2f7d4f', piso:'#d9c3a0', matPiso:'madeira', parede:'#f2efe4', rodape:'#2f7d4f'}, s => {
+    s.movel('pc', -6, -4); s.movel('pc', 0, -4); s.movel('pc', 6, -4); s.placa('Moradia', -6, 3, -7.9, 4, .7).placa('Empresas prontas', 0, 3, -7.9, 4.4, .7).placa('Móveis', 6, 3, -7.9, 4, .7); s.uso(-6, -2.4, 1.8, 'Comprar uma casa', () => UI.casas(), 'casa'); s.uso(0, -2.4, 1.8, 'Comprar ou vender empresa', () => UI.negocios(), 'predio'); s.uso(6, -2.4, 1.8, 'Móveis para a casa', () => S.casa ? aviso('Entre em casa e toque em Decorar. A entrega é na hora') : aviso('Compre uma casa primeiro'), 'cama'); s.ob('family_house', 8.6, .9, 5, 0, .16).ob('brick_apartment_building', 8.6, .9, 2.6, 0, .08); s.m.cx(8.6,0,3.8,2.4,.9,4.6,'#ffffff'); s.col(8.6,3.8,2.4,4.6); s.movel('sofa', -9, 4, 1, '#2f7d4f'); usoCasa(s, 'sofa', -7.8, 4); s.vaga(-6, -5.2, 0); s.vaga(0, -5.2, 0); s.vaga(6, -5.2, 0);
+  }, {fregueses:[[5.8,4,1.5,'fala',5],[0,2,Math.PI,'zap',5]], extrasGente:1}); },
+
+  /* ---------- CINEMA ---------- */
+  cinema() { return sala('cinema', 'Cine Praia Grande', 24, 26, {cor:'#7d1f2b', semEnfeite:1, piso:'#5b2336', parede:'#4a2230', rodape:'#d9a21b', teto:'#3a1c28', h:7.4}, s => {
+    s.movel('telao', 0, -12.6); for (let l=0;l<4;l++) for (let c=0;c<8;c++) { const x = -6.4+c*1.7+(c>3?.9:0); s.movel('poltrona', x, -5+l*2, 2, '#a8141b'); } const ver = pago(20, () => { Jogo.p.x = s.cx+.05; Vida.faz('senta', 7, {diversao:100, energia:6}, {feliz:6}); aviso('Que filme! Diversão no máximo', 'bom'); }); s.uso(0, 4.4, 2.4, 'Ver o filme: R$ 20', ver, 'filme'); s.uso(-9.4, -2, 2.2, 'Ver o filme: R$ 20', ver, 'filme'); s.movel('cafe', 8, 9.6, 2, '#ffcf4d'); s.uso(8, 7.6, 2, 'Pipoca e refri: R$ 18', pago(18, () => { sacia({fome:25, sede:25, diversao:10}); soma('comeu'); }), 'garfo'); s.vaga(8, 10.8, Math.PI); for (const [c,l] of [[1,0],[2,0],[5,1],[6,2],[0,3]]) s.pessoa({x:-6.4+c*1.7+(c>3?.9:0), z:-5+l*2, r:Math.PI, a:'senta'});
+  }); },
+
+  /* ---------- IGREJA ---------- */
+  igreja() { return sala('igreja', 'Igreja de São Pedro', 16, 30, {cor:'#d9a21b', semEnfeite:1, piso:'#d8c9a8', matPiso:'granito', parede:'#f4ecd8', rodape:'#8a6544', h:8}, s => {
+    s.tapete(0, 0, 2.2, 24, '#8a1f2b'); for (let i=0;i<6;i++) for (const x of [-4.2,4.2]) s.movel('bancoIgreja', x, -4+i*2.4, 2); s.m.cx(0,0,-12.6,10,.4,4.4,'#e6dcc4','granito'); s.m.cx(0,.4,-12.6,3,1,1,'#ffffff','granito'); s.col(0,-12.6,3,1); s.m.cx(0,3,-14.9,.35,3.4,.1,'#d9a21b','metal'); s.m.cx(0,5,-14.9,1.8,.35,.1,'#d9a21b','metal'); for (const x of [-1.1,1.1]) s.ob('candle_in_holder', x, 1.4, -12.6, 0, 1.4); for (const x of [-6.6,6.6]) { s.ob('greek_marble_column', x, 0, -10, 0, 1.4); for (let i=0;i<5;i++) s.m.cx(x*1.2,3,-8+i*4.4,.06,3,1.4,['#e0457b','#2f74d0','#f0b429','#2f9e58','#7a4bd6'][i],'brilho'); }
+    s.uso(0, -9.4, 2, 'Fazer uma prece', () => usou('prece') && Vida.faz('', 4, {diversao:4}, {feliz:6}), 'sino'); s.uso(4.6, -9, 1.6, 'Acender uma vela: R$ 3', pago(3, () => { usou('vela') && Vida.faz('trab', 2, {}, {feliz:3}); }), 'sino'); s.uso(-4.6, -9, 1.6, () => `Doar ${grana(Math.max(20, S.din*.02))}`, () => { const v = Math.max(20, S.din*.02); if (pagar(v)) { S.rep += 3; Vida.muda({feliz:5}); aviso('Obrigado! Respeito +3', 'bom'); } }, 'saude'); s.uso(2.4, -11, 1.8, () => { const p = Vida.par(); return p && p.r.s === 'noivo' ? `Casar com ${p.m.n}` : 'Marcar casamento'; }, () => Vida.casar(), 'saude'); s.vaga(-1.9, -11.6, 0, ''); s.pessoa({x:-4, z:-1.7, r:Math.PI, a:'senta'}); s.pessoa({x:5, z:3.1, r:Math.PI, a:'senta'});
+  }); },
+
+  /* ---------- MUSEU ---------- */
+  museu() { return sala('museu', 'Museu da Cidade', 20, 20, {cor:'#8a6544', piso:'#d8ccb4', matPiso:'granito', parede:'#efe6d4', rodape:'#6b4d33', h:5}, s => {
+    const peca = (n, x, z, e, t, f, i = 'olho') => { s.m.cx(x,0,z,1.4,.7,1.4,'#ffffff','granito'); s.col(x,z,1.4,1.4); s.ob(n,x,.7,z,.5,e); s.uso(x, z+1.5, 1.8, t, f, i); }; peca('gold_trophy_cup', 0, -7, 4, 'Ver o ranking da cidade', () => UI.ranking(), 'trofeu'); peca('jeweled_gold_crown', -6, -6, 4, 'Ler sobre a coroa', () => { usou('coroa') && Vida.muda({intel:2}); aviso('Peça de teatro do século 19. Nunca houve rei nesta rua'); }); peca('roadster_bicycle', 6, -6, 1, 'Ler sobre a bicicleta', () => { usou('bici') && Vida.muda({intel:2}); aviso('A primeira entrega da cidade foi feita nela'); }); peca('ceramic_teapot', -6, 1, 5, 'Ler sobre o bule', () => { usou('bule') && Vida.muda({intel:2}); aviso('O bule da Dona Zuleide abriu o primeiro restaurante daqui'); }); peca('brown_teddy_bear', 6, 1, 3, 'Ler sobre o urso', () => { usou('urso') && Vida.muda({feliz:2}); aviso('Doado por uma criança que virou prefeita'); }); s.ob('floor_standing_globe', 0, 0, 1, 0, 2); s.pessoa({x:-8, z:7, r:Math.PI, look:{p:'Security_Male_01',ac:0}});
+  }, {fregueses:[[-3,-3,2.6,'fala',5],[3,-3,-2.6,'zap',5],[0,5,Math.PI,'',3]], extrasGente:3}); },
+
+  /* ---------- GALPÃO DO PORTO: carregar caixas ---------- */
+  porto() { return sala('porto', 'Galpão do Porto', 34, 26, {cor:'#d9a02b', piso:'#b9bdc0', matPiso:'reboco', parede:'#c9ced2', rodape:'#d9a02b', h:7}, s => {
+    for (let i=0;i<5;i++) for (const z of [-11,-7]) { const x = -13+i*5; s.ob('wooden_pallet', x, 0, z, 0, 1.6); for (let k=0;k<4;k++) s.m.cx(x-.5+(k%2),.3+(k>>1)*.9,z,.92,.86,1.2,'#c49a63','madeira'); s.col(x,z,2,1.7,2); } s.ob('forklift', 11, 0, -2, 2.4, 1).ob('compact_cargo_van', 12, 0, 6, Math.PI, 1.1).ob('conveyor_belt', -13, 0, 3, Math.PI/2, 1.4); s.uso(-3, 6, 2.4, vagaTxt('porto'), () => Turno.comecar('porto', {origem:[-3,-5.4], destino:[12,1.8]}), 'caixa'); s.uso(3, 8, 2, 'Carga para a minha empresa', () => pegarCarga(), 'caixa'); s.placa('Expedição', 12, 4, 12.9, 5, .9, Math.PI, '#d9a02b', '#1a1512'); s.vaga(0, -4, 0, '', [[-8,-4.6,Math.PI,'trab',5],[8,3,1.4,'trab',4],[2,-4.6,Math.PI,'zap',4]]); s.vaga(-11, 3, -1.5);
+  }); },
+
+  farol() { return sala('farol', 'Farol da Barra', 9, 9, {semEnfeite:1, cor:'#c21f27', piso:'#d9d2c4', parede:'#f7f4ec', rodape:'#c21f27'}, s => { for (const [x,l] of [[-4.46,1],[4.46,1]]) s.janela(x, 1, -1, 5, 2.2, l); s.janela(0, 1, -4.46, 6, 2.2); s.ob('brass_refracting_telescope', 0, 0, -2.6, Math.PI, 1.3); s.uso(0, -1.2, 1.8, 'Observar os navios', () => usou('navio') && Vida.faz('zap', 4, {diversao:25}, {feliz:4, intel:1}), 'olho'); s.movel('estante', -3.2, 2.6, 1); usoCasa(s, 'estante', -2, 2.6); s.movel('poltrona', 3, 2, 3, '#1746a8'); s.pessoa({x:2.4, z:-2, r:-1, a:'zap'}); }); },
+
+  /* ---------- PRÉDIOS: saguão com os apartamentos ---------- */
+  predio() { return SALAS.saguao(); }, aurora() { return SALAS.saguao(); }, mirante() { return SALAS.saguao(); },
+  saguao() { return sala('saguao', '', 14, 11, {cor:'#5b4636', piso:'#ddd0b8', matPiso:'granito', parede:'#f0e8d8', rodape:'#5b4636'}, s => { const p = s.porta; s.nome = p.n; for (const x of [-3,3]) { s.ob('passenger_elevator_cabin', x, 0, -4.8, 0, 1.1); s.col(x, -4.8, 2.3, 1.5, 3); } s.placa(p.n, 0, 3.4, -5.4, 6, .8, 0, '#5b4636'); s.uso(0, -3.2, 3.2, 'Chamar o elevador', () => UI.elevador(p), 'casa'); s.movel('sofa', -5.6, 1.4, 1, '#8a6544'); usoCasa(s, 'sofa', -4.4, 1.4); for (let i=0;i<5;i++) s.m.cx(6.9,.9+(i%3)*.4,-1+Math.floor(i/3)*.5,.1,.34,.4,'#c9ced2','metal'); s.uso(5.8, -.8, 1.6, 'Olhar a correspondência', () => { if (!usou('carta')) return; const g = 5+sorteio(20); Math.random() < .5 ? (ganhar(g), aviso(`Reembolso de ${grana(g)} na caixa do correio`, 'bom')) : aviso('Só propaganda de pizza'); }, 'bal'); s.ob('potted_lucky_bamboo', 6, 0, 4, 0, 2); s.pessoa({x:4.4, z:1.6, r:-1.2, look:{p:'Security_Male_01',ac:0}}); }, {extrasGente:0}); },
+  casaRua() { return SALAS.saguao(); },
+
+  /* ---------- CASA DE UM MORADOR ---------- */
+  visita(m) { return sala('visita', 'Casa de ' + m.n, 11, 9, {cor:['#2f74d0','#d94f8a','#2f9e58','#e2762b'][m.id%4], piso:'#b98a5e', matPiso:'madeira', parede:['#e8efe9','#f3e6e0','#e6ebf4','#f4efdd'][m.id%4]}, s => { s.movel('sofa', -3, -.6, 0); s.movel('tv', -3, 2.4, 2); s.tapete(-3, 1, 3, 2.2, '#1746a8'); s.movel('cama', 3.8, -3); s.movel('armarioCozinha', -4.4, -4.1, 0, '#e9edf0'); s.ob('refrigerator', -2.6, 0, -4, 0, 1.1).ob('wardrobe', 1.6, 0, -4.1, 0, 1.05).ob(['grand_piano','wooden_easel','roadster_bicycle','brass_refracting_telescope'][m.id%4], 4.2, 0, 1.6, -.8, m.id%4 ? 1 : .8); usoCasa(s, 'sofa', -3, .6, 1.4); s.pessoa({x:0, z:.4, r:0, look:m.look, mor:m, a:''}); }); },
+
+  /* ---------- MINHA CASA: o tamanho depende do que comprou; os móveis são seus ---------- */
+  minhaCasa() { const [w,d,h] = [[8,8,3],[8,8,3],[13,11,3.2],[17,14,3.6],[23,17,4.2],[27,19,4.6]][S.casa], t = S.casaT || 0; return sala('minhaCasa', CASAS[S.casa].n, w, d, {h, semEnfeite:1, piso:['#c79a6b','#e7e2d6','#8a6a4a','#dfe4e8'][t%4], matPiso:t%4 === 1 || t%4 === 3 ? 'piso' : 'madeira', parede:['#f3ecdf','#dfe9ee','#f5dfe4','#e2ecd9','#ece4f4','#f7efc9'][(t>>2)%6], cor:'#8a6544'}, s => { Casa.monta(s); }); },
+};

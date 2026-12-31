@@ -1,5 +1,6 @@
 /* DADOS.JS — todo o conteúdo do jogo: negócios, funcionários, roupas, carros, casas, missões.
    Quer mudar preço, nome ou chance? É aqui. */
+const Acao = {}; /* ações dos botões: cada arquivo coloca as suas aqui */
 const $ = id => document.getElementById(id);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lim = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -104,19 +105,24 @@ const PAPEIS = [['PTRO','Petro Ribamar',38,.25],['BNCO','Banco do Cais',24,.16],
 /* ---------- CIDADE: eventos que valem para todo mundo ---------- */
 const EVENTOS = [{n:'Hora do rush', d:'Clientes em dobro', m:2}, {n:'Black Friday', d:'Produção triplicada', m:3}, {n:'Greve dos entregadores', d:'Estoque custa o dobro', m:1, est:2}, {n:'Fiscalização do trabalho', d:'Quem tem EPI ganha bônus, quem não tem leva multa', m:1, fisc:1}, {n:'Feira na Orla', d:'Produção +50%', m:1.5}, {n:'Queda de energia', d:'Produção pela metade, menos em quem tem energia solar', m:.5, luz:1}, {n:'Turistas na cidade', d:'Clientes em dobro', m:2}, {n:'Roleta da sorte', d:'Chance de raros em dobro na contratação', m:1, sorte:2}];
 const BAIRROS = [['Avenida Oeste',-138,-74],['Avenida Leste',138,-74],['Centro',0,14],['Orla',-70,84],['Porto',182,-40]];
-const RIVAIS = ['Dona Zuleide','Seu Agenor','Mirela Capital','Barão Peixoto'];
+const RIVAIS = ['Dona Zuleide','Seu Agenor','Mirela Capital','Barão Peixoto','Irmãos Carneiro','Tia Naná','Doutor Fausto','Kátia Import','Rede Boa Praça','Seu Dico'];
+/* lotes que já nascem com empresa de bot: os essenciais se repetem para nunca faltar comida nem gasolina */
+const LOTES_BOT = [[8,'mercado'],[1,'posto'],[5,'restaurante'],[3,'clinica'],[11,'restaurante'],[13,'posto'],[16,'mercado'],[18,'hotel'],[14,'academia'],[15,'roupas']];
 
 /* ---------- OBJETIVOS PRINCIPAIS: começo, meio e fim ---------- */
 const FEZ = (o, n) => S => (S.st[o] || 0) >= n;
 const HIST = [
-  {f:'Começo', t:'Faça seu primeiro bico em qualquer loja do Centro', ok:FEZ('bicos',1), pr:40, onde:'mercado'},
-  {f:'Começo', t:'Mate a fome no restaurante ou no mercado', ok:FEZ('comeu',1), pr:30, onde:'restaurante'},
-  {f:'Começo', t:'Faça 5 bicos. Combo alto paga mais', ok:FEZ('bicos',5), pr:100, onde:'posto'},
-  {f:'Começo', t:'Junte $800 e role os dados na Prefeitura', ok:S => !!S.tipo, pr:100, onde:'prefeitura'},
+  {f:'Começo', t:'Entre no supermercado e faça um turno no caixa', ok:FEZ('bicos',1), pr:40, onde:'mercado'},
+  {f:'Começo', t:'Coma algo: compre no supermercado ou sente no restaurante', ok:FEZ('comeu',1), pr:30, onde:'restaurante'},
+  {f:'Começo', t:'Faça 5 turnos. Combo alto e promoção pagam mais', ok:FEZ('bicos',5), pr:100, onde:'posto'},
+  {f:'Começo', t:'Junte R$ 800 e role os dados na Prefeitura', ok:S => !!S.tipo, pr:100, onde:'prefeitura'},
   {f:'Meio', t:'Pise no botão do seu lote e comece a obra', ok:S => S.b[0] > 0, pr:80, onde:'lote'},
   {f:'Meio', t:'Construa a Sala da Roleta', ok:S => S.b[3] > 0, pr:200, onde:'lote'},
   {f:'Meio', t:'Contrate 5 funcionários', ok:S => Object.keys(S.crew).length >= 5, pr:300, fi:2, onde:'lote'},
   {f:'Meio', t:'Busque uma carga no Porto, sai pela metade do preço', ok:FEZ('cargas',1), pr:500, onde:'porto'},
+  {f:'Meio', t:'Faça amizade 35 com um morador', ok:S => Object.values(S.vida?.rel||{}).some(r => r.a >= 35), pr:300},
+  {f:'Meio', t:'Compre uma casa na Casa & Negócio Imóveis', ok:S => S.casa > 0, pr:300, onde:'imobiliaria'},
+  {f:'Meio', t:'Forme-se em qualquer curso da faculdade', ok:S => S.vida?.dipl.length > 0, pr:1000, fi:3, onde:'faculdade'},
   {f:'Meio', t:'Compre seu primeiro carro', ok:S => S.carros.length > 0, pr:500, onde:'concessionaria'},
   {f:'Meio', t:'Tenha o Escritório do gerente bot', ok:S => S.b[13] > 0, pr:4000, fi:3, onde:'lote'},
   {f:'Meio', t:'Compre ações na Corretora', ok:FEZ('ordens',1), pr:5000, onde:'corretora'},
@@ -128,4 +134,4 @@ const HIST = [
   {f:'Fim', t:'Colecione 80 funcionários diferentes', ok:S => Object.keys(S.crew).length >= 80, pr:1e8, fi:30},
   {f:'Fim', t:'Chegue a 10 filiais e vire o Magnata da Rua', ok:S => S.estrelas >= 10, pr:1e12, fi:100},
 ];
-const DIARIAS = [['bicos','Faça {} bicos',[3,5,8]],['giros','Contrate {} vezes na roleta',[5,10,20]],['obras','Compre {} obras ou melhorias',[8,15,30]],['cargas','Traga {} cargas do Porto',[1,2,3]],['vip','Compre {} serviços de outras empresas',[3,5,8]],['corres','Faça {} corres de facção',[1,2,3]],['ordens','Faça {} operações na bolsa',[2,4,6]]];
+const DIARIAS = [['bicos','Faça {} turnos',[3,5,8]],['giros','Contrate {} vezes na roleta',[5,10,20]],['obras','Compre {} obras ou melhorias',[8,15,30]],['cargas','Traga {} cargas do Porto',[1,2,3]],['vip','Compre {} serviços de outras empresas',[3,5,8]],['compras','Faça {} compras no supermercado',[1,2,3]],['conversas','Converse {} vezes com moradores',[4,6,10]],['corres','Faça {} corres de facção',[1,2,3]],['ordens','Faça {} operações na bolsa',[2,4,6]]];

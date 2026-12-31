@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" role="img" aria-label="Rua do Lucro">
+<defs>
+<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset=".55" stop-color="#ffc414"/><stop offset="1" stop-color="#f08a00"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe9c2"/></linearGradient>
+<radialGradient id="c" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3a6"/><stop offset=".5" stop-color="#ffcf2b"/><stop offset="1" stop-color="#d98500"/></radialGradient>
+<style>text{font-family:Lilita,'Lilita One',sans-serif;font-weight:400}</style>
+</defs>
+<g transform="rotate(-3 380 215)">
+<!-- predios ao fundo -->
+<g fill="#1746a8"><path d="M112 128V62h58v66zM590 128V40h64v88zM196 128V84h44v44zM532 128V78h40v50z"/><path fill="#ffd21f" d="M124 74h12v12h-12zm22 0h12v12h-12zm-22 24h12v12h-12zm22 0h12v12h-12zM602 54h12v12h-12zm26 0h12v12h-12zm-26 24h12v12h-12zm26 0h12v12h-12zM208 96h9v9h-9zm16 0h9v9h-9zM544 90h9v9h-9z"/></g>
+<!-- toldo -->
+<path d="M70 122h620l34 74H36z" fill="#1a1512"/>
+<g><path d="M80 128h75l-14 62H50z" fill="#e3262e"/><path d="M155 128h75l-7 62h-82z" fill="#fffdf6"/><path d="M230 128h75v62h-82z" fill="#e3262e"/><path d="M305 128h75v62h-75z" fill="#fffdf6"/><path d="M380 128h75v62h-75z" fill="#e3262e"/><path d="M455 128h75l7 62h-82z" fill="#fffdf6"/><path d="M530 128h75l14 62h-82z" fill="#e3262e"/><path d="M605 128h75l30 62h-91z" fill="#fffdf6"/>
+<path d="M50 190h91a45.500 24 0 01-91 0z" fill="#b8161e"/><path d="M141 190h82a41 24 0 01-82 0z" fill="#e6dcc4"/><path d="M223 190h82a41 24 0 01-82 0z" fill="#b8161e"/><path d="M305 190h75a37.500 24 0 01-75 0z" fill="#e6dcc4"/><path d="M380 190h75a37.500 24 0 01-75 0z" fill="#b8161e"/><path d="M455 190h82a41 24 0 01-82 0z" fill="#e6dcc4"/><path d="M537 190h82a41 24 0 01-82 0z" fill="#b8161e"/><path d="M619 190h91a45.500 24 0 01-91 0z" fill="#e6dcc4"/></g>
+<!-- RUA DO -->
+<g font-size="104" text-anchor="middle" stroke-linejoin="round"><text x="380" y="124" stroke="#1a1512" stroke-width="30" fill="#1a1512">RUA DO</text><text x="380" y="132" stroke="#1a1512" stroke-width="22" fill="#1a1512">RUA DO</text><text x="380" y="122" fill="url(#b)">RUA DO</text></g>
+<!-- LUCRO -->
+<g font-size="222" stroke-linejoin="round"><g stroke="#1a1512" fill="#1a1512"><text x="66" y="366" stroke-width="40" textLength="462" lengthAdjust="spacingAndGlyphs">LUCR</text><text x="66" y="380" stroke-width="34" textLength="462" lengthAdjust="spacingAndGlyphs">LUCR</text><circle cx="616" cy="288" r="104"/><circle cx="616" cy="302" r="101"/></g><text x="66" y="373" fill="#b35c00" textLength="462" lengthAdjust="spacingAndGlyphs">LUCR</text><text x="66" y="362" fill="url(#a)" textLength="462" lengthAdjust="spacingAndGlyphs">LUCR</text></g>
+<circle cx="616" cy="294" r="84" fill="#a85f00"/><circle cx="616" cy="285" r="84" fill="url(#c)"/><circle cx="616" cy="285" r="64" fill="none" stroke="#c97a00" stroke-width="7" stroke-dasharray="3 9" stroke-linecap="round"/><text x="616" y="318" font-size="92" text-anchor="middle" fill="#8a4b00">R$</text><path d="M560 262a62 62 0 0134-34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".85"/>
+<!-- rua -->
+<path d="M70 398h600" stroke="#1a1512" stroke-width="26" stroke-linecap="round"/><path d="M84 398h572" stroke="#fffdf6" stroke-width="5" stroke-dasharray="34 24" stroke-linecap="round"/>
+</g></svg>
