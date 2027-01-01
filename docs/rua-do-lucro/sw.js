@@ -1,5 +1,5 @@
 /* SW.JS — guarda o jogo no aparelho para abrir rápido e funcionar como app. Mudou o jogo? Troque a VERSAO. */
-const VERSAO = 'rdl-16c';
+const VERSAO = 'rdl-16d';
 const BASE = ['./','index.html','css/estilo.css','app.webmanifest','icone192.png','logo.png','libs/three.min.js','fontes/lilita.woff2','fontes/rubik-500.woff2','fontes/rubik-700.woff2',...['dados','som','mundo','obj','fisica','arquitetura','cidade','gente','corpo','criador','estado','rede','conta','lotes','minijogos','ui','main','itens','produtos','hotel','bichos','brinca','direcao','moveis','empresa','grupo','prateleira','dados-vida','perguntas','papo','conversa','pizza','cozinha','oficios','tarefas','interior','salas','trabalho','vida','assina','planta','casa','eu','lar','achados','entrega','onibus'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSAO).then(c => c.addAll(BASE.map(u => new Request(u, {cache:'reload'})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('rdl-') && k !== VERSAO && k !== 'rdl-modelos6').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
