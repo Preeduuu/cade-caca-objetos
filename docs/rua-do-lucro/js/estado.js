@@ -26,35 +26,36 @@ const gastoEstoque = () => { let g = .2; for (const i of S.slots.flat()) g *= FU
 const custoEstoque = () => Math.max(8, producao(S, true).liq * 45 * (100-S.estoque)/100) * (evento()?.est || 1);
 function ganhar(v, onde) { S.din += v; soma('ganho', v); if (onde) flutua('+' + grana(v), onde, 'g'); }
 function pagar(v) { if (S.din < v) { aviso('Faltam ' + grana(v - S.din), 'ruim'); Som.erro(); return false; } S.din -= v; return true; }
-function soma(k, n = 1) { S.st[k] = (S.st[k] || 0) + n; const d = S.dia; if (d) for (const q of d.q) if (q.k === k && !q.ok) { q.n += n; if (q.n >= q.meta) { q.n = q.meta; q.ok = 1; const pr = premioDia(); S.din += pr; S.fichas += 2; aviso(`Missão do dia feita: ${grana(pr)} e 2 fichas`, 'bom'); Som.festa(2); } } }
+function soma(k, n = 1) { S.st[k] = (S.st[k] || 0) + n; Eu.conta(k, n); Festa.conta(k, n); const d = S.dia; if (d) for (const q of d.q) if (q.k === k && !q.ok) { q.n += n; if (q.n >= q.meta) { q.n = q.meta; q.ok = 1; const pr = premioDia(); S.din += pr; S.fichas += 2; aviso(`Missão do dia feita: ${grana(pr)} e 2 fichas`, 'bom'); Som.festa(2); } } }
 const premioDia = () => Math.max(120, producao(S, true).liq * 240);
 function missoesDoDia() { const hoje = new Date().toLocaleDateString('sv'); if (S.dia?.d === hoje) return; const l = DIARIAS.filter(q => S.tipo || q[0] === 'bicos' || q[0] === 'vip').sort(() => Math.random()-.5).slice(0,3); S.dia = {d:hoje, q:l.map(q => { const meta = q[2][Math.min(2, Math.floor(Math.random()*2)+(S.estrelas>1?1:0))]; return {k:q[0], t:q[1].replace('{}', meta), meta, n:0}; })}; }
 
 /* passagem do tempo */
 function passar(dt) {
-  const n = S.nec, q = dt/60; n.fome -= 5.2*q; n.sede -= 6.5*q; n.energia -= 3.2*q; n.higiene -= 3*q; n.diversao -= 4*q; for (const k in n) n[k] = lim(n[k], 0, 100);
+  const n = S.nec, q = dt/60; n.fome -= 5.2*q*Eu.gasto('fome'); n.sede -= 6.5*q; n.energia -= 3.2*q*Eu.gasto('energia'); n.higiene -= 3*q*Eu.gasto('higiene'); n.diversao -= 4*q*Eu.gasto('diversao'); for (const k in n) n[k] = lim(n[k], 0, 100);
   if (S.tipo && S.b[0]) { const p = producao(); if (S.estoque > 0 && p.gente) S.estoque = Math.max(0, S.estoque - gastoEstoque()*dt); S.caixa += p.liq*dt; Jogo.renda = p.liq;
     if (S.b[OBRA_K.gerente] && S.auto) { if (S.caixa > 0) { S.din += S.caixa; soma('ganho', S.caixa); S.caixa = 0; } if (S.estoque < 15) { const c = custoEstoque(); if (S.din >= c) { S.din -= c; S.estoque = 100; } } } }
   else Jogo.renda = 0;
+  Jogo.renda += Grupo.passa(dt); Assina.passa(dt);
   const h = HIST[S.passo]; if (h && h.ok(S)) { S.din += h.pr; S.fichas += h.fi || 0; S.passo++; aviso(`${h.f}: feito! ${grana(h.pr)}${h.fi ? ' e ' + h.fi + ' fichas' : ''}`, 'bom'); Som.festa(3); if (S.passo === HIST.length) telaFinal(); UI.hud(); }
 }
 
 /* BOT GERENTE: cuida da empresa quando ninguém está jogando. Escolhe sempre a melhoria que se paga mais rápido. */
 function botGerente(seg) {
-  if (!S.tipo || !S.b[0] || seg < 90) return null; const total = Math.min(seg, 12*3600), rel = {seg, ganho:0, feitos:[], est:0}; let reserva = 0; const passos = 48, dt = total/passos;
+  if (seg < 90) return null; if (!S.tipo || !S.b[0]) { Grupo.ausente(seg); return null; } const total = Math.min(seg, 12*3600), rel = {seg, ganho:0, feitos:[], est:0}; let reserva = 0; const passos = 48, dt = total/passos;
   for (let i = 0; i < passos; i++) { const r = producao(S, true).liq * .4, g = r*dt; rel.ganho += g; reserva += g*.45; S.din += g*.55;
     for (let k = 0; k < 6; k++) { let best = null; for (let e = 0; e < 10; e++) if (S.b[OBRA_EST[e]] && S.slots[e].length && S.est[e] < 100) { const c = custoNivel(e), a = producao(S,true).liq; S.est[e]++; const roi = (producao(S,true).liq-a)/c; S.est[e]--; if (!best || roi > best.roi) best = {e, c, roi}; } if (!best || best.c > reserva) break; reserva -= best.c; S.est[best.e]++; const n = TIPOS[S.tipo].est[best.e][0]; rel.feitos[n] = (rel.feitos[n] || 0) + 1; } }
-  S.din += reserva; S.estoque = Math.max(S.estoque, 60); return rel; }
+  S.din += reserva; S.estoque = Math.max(S.estoque, 60); rel.ganho += Grupo.ausente(seg); return rel; }
 
 /* FUNCIONÁRIOS */
 const custoGiro = () => Math.max(100*Math.pow(ESCADA, S.estrelas), producao(S, true).liq*18);
 function sortearFunc(vip) { const sorte = 1 + .03*S.slots.flat().filter(i => FUNC[i].t === 'sortudo').length; const ev = evento()?.sorte || 1; let ch = RAR.map((r, i) => i < 2 ? r.ch : r.ch*sorte*ev); if (vip) ch = ch.map((c, i) => i < 1 ? 0 : i < 2 ? c*.4 : c*2); S.pity++; let r;
   if (S.pity >= 70) r = 4; else { let x = Math.random()*ch.reduce((a,b)=>a+b); r = 0; while (r < 6 && x > ch[r]) { x -= ch[r]; r++; } } if (r >= 4) S.pity = 0; const l = FUNC.filter(f => f.r === r); return l[sorteio(l.length)]; }
 function contratar(f) { const novo = !(f.id in S.crew); if (novo) S.crew[f.id] = 0; else if (S.crew[f.id] < 10) S.crew[f.id]++; else { S.fichas += 1; } S.giros++; soma('giros'); return novo; }
-function melhorEquipe() { const l = Object.keys(S.crew).map(Number).sort((a,b) => forca(b)*(1-RAR[FUNC[b].r].sal) - forca(a)*(1-RAR[FUNC[a].r].sal)); S.slots = Array.from({length:10},()=>[]); const vg = []; for (let e = 0; e < 10; e++) if (S.b[OBRA_EST[e]]) for (let j = 0; j < vagasEst(S.est[e]); j++) vg.push([e, BASE_EST[e]*multNivel(S.est[e])]); vg.sort((a,b) => b[1]-a[1]); vg.forEach(v => { if (l.length) S.slots[v[0]].push(l.shift()); }); }
+function melhorEquipe() { const fora = Grupo.ocupados(), l = Object.keys(S.crew).map(Number).filter(i => !fora.has(i)).sort((a,b) => forca(b)*(1-RAR[FUNC[b].r].sal) - forca(a)*(1-RAR[FUNC[a].r].sal)); S.slots = Array.from({length:10},()=>[]); const vg = []; for (let e = 0; e < 10; e++) if (S.b[OBRA_EST[e]]) for (let j = 0; j < vagasEst(S.est[e]); j++) vg.push([e, BASE_EST[e]*multNivel(S.est[e])]); vg.sort((a,b) => b[1]-a[1]); vg.forEach(v => { if (l.length) S.slots[v[0]].push(l.shift()); }); }
 
 /* BOLSA: preço calculado pelo relógio (onda + tremido), igual para todos */
 const _rn = {}; const rn = (s, i) => { const k = s+i; if (!(k in _rn)) { if (Object.keys(_rn).length > 6000) for (const q in _rn) delete _rn[q]; _rn[k] = semente(k)()*2-1; } return _rn[k]; };
 function onda(s, t) { let v = 0; for (const [p, a] of [[7200,1],[1500,.55],[300,.3],[60,.14],[12,.06]]) { const i = Math.floor(t/p), f = t/p-i, u = f*f*(3-2*f); v += (rn(s+p,i)*(1-u)+rn(s+p,i+1)*u)*a; } return v; }
 const preco = (k, t = Date.now()/1000) => { const p = PAPEIS.find(x => x[0] === k); if (p) return p[2]*Math.exp(onda(k,t)*p[3]*1.3); const e = Object.values(Rede.empresas()).find(e => 'E'+e.l === k); if (!e) return 0; return 5*Math.pow(1+Math.log10(1+(e.r||0)),2)*Math.exp(onda(k,t)*.35); };
-const patrimonio = () => { let v = S.din + S.caixa; for (const k in S.carteira) v += S.carteira[k].q*preco(k); if (S.tipo) { OBRAS.forEach((_, i) => { if (S.b[i]) v += custoObra(i)*.7; }); } S.carros.forEach(c => v += CARROS[c].pr*.6); return v + CASAS[S.casa].pr*.8; };
+const patrimonio = () => { let v = S.din + S.caixa; for (const k in S.carteira) v += S.carteira[k].q*preco(k); if (S.tipo) { OBRAS.forEach((_, i) => { if (S.b[i]) v += custoObra(i)*.7; }); } S.carros.forEach(c => v += CARROS[c].pr*.6); return v + Grupo.valor() + CASAS[S.casa].pr*.8; };

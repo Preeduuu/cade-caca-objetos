@@ -19,3 +19,9 @@ Tudo aqui permite uso comercial. Onde a licença é MIT ou OFL, os arquivos da p
 | Motor 3D | three.js | MIT | https://threejs.org |
 
 Os cabelos cacheados e ondulados, os rótulos dos produtos, as lojas, casas, prédios, azulejos e árvores de copa da cidade, o mapa, as máquinas das empresas, a interface e o código foram feitos para este jogo.
+
+## Cabelos da Elvaerwyn (CC-BY)
+Adrienne, Ashley May, Daisy, Short Daisy, Hazel, Inverted Curly Bob, Micky Afro, Braided Rows, Braid Bun, 50s Updo, Maxwell e Grump, criados por **Elvaerwyn** para a comunidade MakeHuman, licença Creative Commons Atribuição (CC-BY). Mudanças: malha reduzida e textura em tons de cinza para aceitar qualquer cor. Os cabelos cacheados "Cacheado curto, médio, longo e volumoso" e "Ondulado curto" foram feitos para este jogo.
+
+## Animações
+Andar, sentar, conversar e mexer no celular: Microsoft Rocketbox (MIT). Soco, academia, nado, banho, danças, gestos e demais poses: feitas para este jogo.

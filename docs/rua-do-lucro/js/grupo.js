@@ -1,0 +1,30 @@
+/* GRUPO.JS — ter várias empresas. A empresa "ativa" fica nos campos de sempre (S.lote, S.tipo, S.b...);
+   as outras ficam guardadas em S.grupo e continuam rendendo. Ao pisar no terreno de uma delas, ela vira a ativa sozinha. */
+const CAMPOS_EMP = ['lote','tipo','b','est','slots','estoque','caixa','auto','deco','ps'], ALVARAS = [800, 4e4, 6e5, 8e6, 1e8, 2e9];
+const Grupo = {
+  l() { return S.grupo ??= []; }, n: () => Grupo.l().length+(S.tipo ? 1 : 0), cheio: () => Grupo.n() >= ALVARAS.length,
+  alvara: () => ALVARAS[Math.min(Grupo.n(), ALVARAS.length-1)], como: e => ({...S, ...e}),
+  /* primeiro alvará é sorteado nos dados; do segundo em diante você escolhe o ramo e paga conforme o quanto ele rende */
+  precoRamo: k => Math.round(Grupo.alvara()*TIPOS[k].bonus),
+  vazia: () => ({lote:-1, tipo:null, b:Array(30).fill(0), est:Array(10).fill(1), slots:Array.from({length:10}, () => []), estoque:100, caixa:0, auto:1, deco:[], ps:null}),
+  tira() { const e = {}; for (const k of CAMPOS_EMP) e[k] = S[k]; return e; },
+  /* guarda a ativa e deixa os campos livres para uma empresa nova */
+  guarda() { if (S.tipo) this.l().push(this.tira()); Object.assign(S, this.vazia()); },
+  troca(i) { const e = this.l()[i]; if (!e) return; if (S.tipo) this.l()[i] = this.tira(); else this.l().splice(i, 1); Object.assign(S, e); this.t = 0; },
+  /* vendeu a ativa: a próxima assume o lugar */
+  assume() { if (!S.tipo && this.l().length) this.troca(0); },
+  ocupados() { return new Set(this.l().flatMap(e => e.slots.flat())); },
+  passa(dt) { let t = 0; for (const e of this.l()) { if (!e.b[0]) continue; const st = this.como(e), p = producao(st); t += p.liq; if (e.estoque > 0 && p.gente) e.estoque = Math.max(0, e.estoque-.2*(e.b[OBRA_K.estoque] ? .5 : 1)*dt); e.caixa += p.liq*dt; if (e.b[OBRA_K.gerente] && e.auto) { S.din += e.caixa; soma('ganho', e.caixa); e.caixa = 0; if (e.estoque < 15) { const c = this.reposicao(e, st); if (S.din >= c) { S.din -= c; e.estoque = 100; } } } } return t; },
+  reposicao: (e, st = Grupo.como(e)) => Math.max(8, producao(st, true).liq*45*(100-e.estoque)/100)*(evento()?.est || 1),
+  /* enquanto ninguém joga: as guardadas rendem 40%, como a principal */
+  ausente(seg) { let g = 0; for (const e of this.l()) g += producao(this.como(e), true).liq*.4*Math.min(seg, 12*3600); S.din += g; return g; },
+  valor() { let v = 0; for (const e of this.l()) { v += e.caixa; e.b.forEach((x, i) => { if (x) v += custoObra(i)*.7; }); } return v; },
+  publica(max = 25) { return this.l().map(e => ({l:e.lote, t:e.tipo, b:e.b.join(''), e:e.est, d:(e.deco||[]).slice(0,max), ps:e.ps||undefined, w:e.slots, g:S.estrelas, r:Math.round(producao(this.como(e),true).liq*10)/10})); },
+  quadro(dt) { if ((this.t = (this.t||0)+dt) < .4) return; this.t = 0; if (!this.l().length || Interior.a || Jogo.deco || Trab.t) return; const p = Jogo.p, i = this.l().findIndex(e => Math.abs(p.x-LOTES[e.lote]?.x) < 24 && Math.abs(p.z-LOTES[e.lote]?.z) < 24); if (i < 0) return; this.troca(i); completar(); aviso(`Você está cuidando de: ${TIPOS[S.tipo].nome}`); interagir(); UI.hud(); },
+  /* dois jogadores no mesmo terreno: quem tem o código maior muda de lugar */
+  conflito(vivos) { const deles = {}; for (const v of vivos) if (v.b && v.uid !== Rede.uid && v.uid < Rede.uid && v.n !== S.nome) for (const e of [v.b, ...(v.b.x||[])]) deles[e.l] = 1; for (const e of [S, ...this.l()]) if (e.lote >= 0 && deles[e.lote]) { const l = Rede.loteLivre(); if (l < 0) return false; e.lote = l; return true; } return false; },
+  abrir(k) { if (this.cheio()) return aviso(`O limite é de ${ALVARAS.length} empresas por pessoa`, 'ruim'); const l = Rede.loteLivre(), pr = this.precoRamo(k); if (l < 0) return aviso('Não há terreno livre. Compre uma empresa pronta ou para demolir', 'ruim'); if (!pagar(pr)) return; this.guarda(); Object.assign(S, {tipo:k, lote:l}); UI.lote = null; Som.festa(4); Vida.diz(`Abriu mais uma empresa: ${TIPOS[k].nome}.`); soma('abriu'); refazLotes(); Rede.salvar(true); Acao.gpsLote(); UI.fechar(); aviso(`${TIPOS[k].nome}: terreno no seu nome. Siga a seta e comece as obras`, 'bom'); },
+  faixa() { const l = this.l(); return `<div class="grupoE">${S.tipo ? `<div class="on"><b>${TIPOS[S.tipo].nome}</b><small>${grana(producao().liq)}/s</small></div>` : ''}${l.map((e, i) => btn('grTroca', i, `<b>${TIPOS[e.tipo].nome}</b><small>${e.b[0] ? `${grana(producao(this.como(e)).liq)}/s, caixa ${grana(e.caixa)}` : 'Terreno vazio'}</small>`)).join('')}${this.cheio() ? '' : btn('grNova','','<b>Abrir outra</b><small>A partir de '+grana(Math.min(...LISTA_TIPOS.map(k => this.precoRamo(k))))+'</small>','nova')}</div>${l.some(e => e.caixa >= 1) ? btn('grRecolhe','','Recolher o caixa de todas','grande') : ''}`; },
+  telaNova() { UI.mostra(() => { const tenho = new Set([S.tipo, ...this.l().map(e => e.tipo)]), livres = Negocio.livres(); UI.abrir('Abrir outra empresa', `<p>Você já tem ${this.n()} de ${ALVARAS.length}. Agora escolhe o ramo. As outras continuam rendendo; sem gerente, o dinheiro fica no caixa delas até você recolher.</p><h3>Terreno</h3>${livres.length ? `<div class="legenda">${livres.map(l => btn('terreno',l,`Lote ${l+1}`,(UI.lote ?? Rede.loteLivre()) === l ? 'on' : '')).join('')}</div>` : '<p class="nota">Nenhum terreno livre. No balcão ao lado dá para comprar uma empresa pronta ou para demolir.</p>'}<h3>Ramo</h3><div class="lista">${LISTA_TIPOS.map(k => { const c = this.precoRamo(k); return `<div class="it"><div><b>${TIPOS[k].nome}</b><small>Rende ${String(TIPOS[k].bonus).replace('.',',')}x${tenho.has(k) ? '. Você já tem uma' : ''}</small></div>${btn('grAbre',k,grana(c),'comprar',S.din < c || !livres.length)}</div>`; }).join('')}</div>${btn('negocios','','Comprar uma empresa pronta','grande')}`); }); }
+};
+Object.assign(Acao, { grTroca(i) { Grupo.troca(+i); completar(); Acao.gpsLote(); UI.refaz(); }, grNova() { Grupo.telaNova(); }, grAbre(k) { Grupo.abrir(k); }, grRecolhe() { let v = S.caixa; S.caixa = 0; for (const e of Grupo.l()) { v += e.caixa; e.caixa = 0; } if (v >= 1) { ganhar(v); Som.caixa(); aviso(`Recolhido: ${grana(v)}`, 'bom'); } UI.refaz(); } });
