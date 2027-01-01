@@ -30,4 +30,6 @@ Andar, sentar, conversar e mexer no celular: Microsoft Rocketbox (MIT). Soco, ac
 Curtas abertos da **Blender Foundation / Blender Studio** (https://studio.blender.org), licença Creative Commons Atribuição: The Daily Dweebs (2017), Coffee Run (2020), Glass Half (2015), Wing It! (2023), Spring (2019), Sprite Fright (2021), Sintel (2010, (c) Blender Foundation, www.sintel.org) e Big Buck Bunny (2008, (c) Blender Foundation, www.bigbuckbunny.org). Mudança feita: reduzidos para 640 pontos de largura para abrir rápido no celular. Os títulos em português são deste jogo.
 
 ## Parque, viagens, mar e planetas
+Bases, plantas, naves e planetas do espaço: **Ultimate Space Kit, de Quaternius** (CC0, https://quaternius.com), pelo OpenGameArt. Solo da Lua, de Marte, areia, neve e rocha: fotos do Poly Haven e do ambientCG (CC0). Panda e elefante enfeitado: malhas CC0 da Mint com pintura nova. Pagode, templos, muralha, palácio de mármore, pirâmide maia, Esfinge e vilas: feitos para este jogo.
+
 Animais, monstros, naves, castelo, pirâmide, barcos, aviões e objetos de viagem: Mint e Poly Haven, pelos acervos ChrisWu132/real-3d-models e mintdotgg/free-low-poly-models (CC0).
