@@ -36,7 +36,7 @@ const PERGUNTAS = {
 
 /* ---------- CARREIRA: cada lugar tem 4 cargos. O 3º e o 4º pedem estudo ---------- */
 const CARREIRAS = {
-  mercado:{c:['Empacotador','Operador de caixa','Fiscal de loja','Gerente'], est:'administracao'}, restaurante:{c:['Ajudante','Garçom','Maître','Chef'], est:'gastronomia'}, posto:{c:['Lavador','Frentista','Chefe de pista','Gerente'], est:'tecnico'}, roupas:{c:['Estoquista','Vendedor','Estilista','Gerente'], est:'administracao'},
+  mercado:{c:['Empacotador','Operador de caixa','Fiscal de loja','Gerente'], est:'administracao'}, restaurante:{c:['Ajudante','Garçom','Maître','Chef'], est:'gastronomia'}, pizzaria:{c:['Ajudante de cozinha','Forneiro','Pizzaiolo','Mestre pizzaiolo'], est:'gastronomia', m:1.15}, posto:{c:['Lavador','Frentista','Chefe de pista','Gerente'], est:'tecnico'}, roupas:{c:['Estoquista','Vendedor','Estilista','Gerente'], est:'administracao'},
   hotel:{c:['Mensageiro','Recepcionista','Governança','Gerente'], est:'gastronomia'}, clinica:{c:['Maqueiro','Recepção','Enfermagem','Médico'], est:'medicina', m:1.7}, academia:{c:['Limpeza','Instrutor','Personal','Coordenador'], est:'educacao'}, concessionaria:{c:['Lavador','Vendedor','Consultor','Gerente'], est:'administracao', m:1.15},
   estudio:{c:['Testador','Artista','Programador','Diretor de jogo'], est:'computacao', m:1.35}, usina:{c:['Ajudante','Eletricista','Técnico','Engenheiro'], est:'engenharia', est3:'tecnico', m:1.4}, corretora:{c:['Office boy','Atendente','Analista','Gestor de fundos'], est:'economia', m:1.4}, porto:{c:['Carregador','Conferente','Operador','Encarregado'], est:'tecnico'}};
 const CARGO_MULT = [1, 1.35, 2, 3], CARGO_TURNOS = [0, 3, 8, 16];

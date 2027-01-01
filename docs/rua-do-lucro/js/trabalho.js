@@ -1,6 +1,7 @@
 /* TRABALHO.JS — compras de verdade, turnos de trabalho dentro das lojas, cozinha e posto de gasolina. */
 
 /* barra de baixo usada pelos turnos e pela bomba de gasolina */
+/* (a barra é refeita inteira a cada passo) */
 const Baixo = {por(html, cls = '') { const t = $('turno'); t.innerHTML = html; t.className = 'aberto ' + cls; $('app').classList.add('ocupado'); }, tira() { $('turno').className = ''; $('turno').innerHTML = ''; $('app').classList.remove('ocupado'); }, aberto: () => !!$('turno').className};
 const reais = v => 'R$ ' + v.toFixed(2).replace('.', ',');
 
@@ -47,7 +48,7 @@ const Cozinha = {
 /* ---------- TURNOS: o trabalho acontece no lugar ---------- */
 const Turno = {t:null,
   /* escolhe o tipo de trabalho do lugar */
-  comecar(k, cfg = {}) { if (this.t) return; if (S.nec.energia < 6) return aviso('Você está exausto. Durma primeiro', 'ruim'); if (Compras.n()) return aviso('Pague ou devolva as compras antes de trabalhar', 'ruim'); UI.fechar(); const n = UI.nivel(); this.t = {k, n, cfg, pts:0, i:0, usos:[]}; const f = {mercado:'caixa', roupas:'caixa', restaurante:'servir', hotel:'servir', clinica:'servir', porto:'carga', posto:'pista'}[k]; if (f) return this[f](); Mini.abrir(k, n, nota => { this.t = null; Vida.turno(k, nota); }); },
+  comecar(k, cfg = {}) { if (this.t) return; if (S.nec.energia < 6) return aviso('Você está exausto. Durma primeiro', 'ruim'); if (Compras.n()) return aviso('Pague ou devolva as compras antes de trabalhar', 'ruim'); UI.fechar(); const n = UI.nivel(); this.t = {k, n, cfg, pts:0, i:0, usos:[]}; const f = {mercado:'caixa', roupas:'caixa', restaurante:'servir', hotel:'servir', clinica:'servir', porto:'carga', posto:'pista'}[k]; if (k === 'pizzaria') return Pizza.inicia(this.t); if (f) return this[f](); Mini.abrir(k, n, nota => { this.t = null; Vida.turno(k, nota); }); },
   larga() { if (!this.t) return; const t = this.t; this.limpa(); if (t.i) aviso('Turno abandonado'); },
   limpa() { const t = this.t; this.t = null; if (!t) return; clearInterval(t.tm); t.gente?.forEach(g => { const l = Interior.a?.gente; const i = l?.indexOf(g); if (i >= 0) l.splice(i,1); }); if (Interior.a) Interior.a.usos = Interior.a.usos.filter(u => !u.tn); t.meshes?.forEach(limpar); Baixo.tira(); Jogo.camFixa = null; Jogo.preso = false; Jogo.caixote = false; Jogo.marcasT = null; Jogo.p.a = ''; $('faixaT').hidden = true; if (t.k === 'posto') Posto.eu = false; },
   fecha(nota) { const k = this.t?.k; if (!k) return; this.limpa(); Vida.turno(k, lim(nota,0,1)); },

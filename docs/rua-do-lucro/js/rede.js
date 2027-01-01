@@ -16,7 +16,7 @@ function canalAbas() { const uid = 'aba' + Math.random().toString(36).slice(2,8)
   return {uid, ler: async c => le(c), ouvir(c, f, liga) { cb = f; const o = le(c); for (const k in o) f(k, o[k]); liga(true); }, por: async (c, k, p) => poe(c, k, {u:uid, p}), mudar: async (c, k, p) => { const o = le(c)[k] || {u:uid, p:{}}; poe(c, k, {u:uid, p:{...o.p, ...p}}); }, tirar: async (c, k) => poe(c, k, null), aoCair: (c, k) => addEventListener('pagehide', () => poe(c, k, null)) || Promise.resolve()}; }
 
 const Rede = {uid:null, cod:null, canal:null, on:false, pessoas:{}, docs:{}, linhas:{}, W:{}, ev:[], evId:Date.now()%1e9, visto:{}, compras:{}, nuvem:'carregando', podeNuvem:false,
-  async preparar() { try { this.canal = location.hash === '#teste' ? canalAbas() : await canalFirebase(); this.uid = this.canal.uid; this.nuvem = 'pronta'; } catch (e) { console.warn('sem online', e); this.uid = this.idLocal(); this.nuvem = 'local'; } },
+  async preparar() { try { this.canal = location.hash === '#teste' ? canalAbas() : await canalFirebase(); this.uid = this.canal.uid; this.nuvem = 'pronta'; await this.limpaPendentes(); } catch (e) { console.warn('sem online', e); this.uid = this.idLocal(); this.nuvem = 'local'; } },
   idLocal() { let i = Local.ler('rdl:id'); if (!i) { i = 'L' + Math.random().toString(36).slice(2,12); Local.por('rdl:id', i); } return i; },
   sala() { return this.cod.toLowerCase(); }, chave() { return 's-' + this.uid; },
   async abrir(cod) { this.cod = cod; this.pessoas = {}; this.docs = {}; this.linhas = {}; this.W = {}; this.podeNuvem = false; let s = Local.ler('rdl:s:'+cod); try { s = s ? JSON.parse(s) : null; } catch (e) { s = null; }
@@ -55,9 +55,15 @@ const Rede = {uid:null, cod:null, canal:null, on:false, pessoas:{}, docs:{}, lin
   /* compra feita em empresa de quem está fora: fica anotada na minha linha e o dono recebe quando voltar */
   compraFora(uid) { this.compras[uid] = (this.compras[uid]||0) + 1; },
   caixinha() { if (!S.tipo) return; let n = 0; for (const id in this.docs) { const q = +this.docs[id].cx?.[this.uid] || 0; n += Math.max(0, q - (S.visto[id]||0)); S.visto[id] = q; } if (n) { const g = producao(S,true).liq*20*Math.min(n,200); S.din += g; aviso(`${n} vendas para jogadores enquanto você estava fora: ${grana(g)}`, 'bom'); } },
+  /* APAGAR: tira o seu progresso deste mundo, no aparelho e na internet. Os outros jogadores continuam */
+  async apagar(cod) { const sala = cod.toLowerCase(), lista = Rede.mundos().filter(m => m.c !== cod); Local.tira('rdl:s:'+cod); Local.por('rdl:mundos', JSON.stringify(lista)); if (Local.ler('rdl:ult') === cod) Local.tira('rdl:ult'); if (!this.canal) return false; try { await prazo(this.canal.tirar(sala, 's-'+this.uid), 9000); return true; } catch (e) { Local.por('rdl:apagar', JSON.stringify([...new Set([...this.pendentes(), cod])])); return false; } },
+  pendentes() { try { return JSON.parse(Local.ler('rdl:apagar') || '[]'); } catch (e) { return []; } },
+  mundos() { try { return JSON.parse(Local.ler('rdl:mundos') || '[]'); } catch (e) { return []; } },
+  /* apagou sem internet? termina o serviço na próxima vez que conectar */
+  async limpaPendentes() { for (const c of this.pendentes()) { try { await prazo(this.canal.tirar(c.toLowerCase(), 's-'+this.uid), 9000); Local.por('rdl:apagar', JSON.stringify(this.pendentes().filter(x => x !== c))); } catch (e) { return; } } },
   sair() { if (this.canal && this.eu) this.canal.tirar(this.sala(), this.eu).catch(() => {}); }
 };
-const Local = {mem:{}, ler(k) { try { return localStorage.getItem(k) ?? this.mem[k] ?? null; } catch (e) { return this.mem[k] ?? null; } }, por(k, v) { this.mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} }};
+const Local = {mem:{}, ler(k) { try { return localStorage.getItem(k) ?? this.mem[k] ?? null; } catch (e) { return this.mem[k] ?? null; } }, por(k, v) { this.mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} }, tira(k) { delete this.mem[k]; try { localStorage.removeItem(k); } catch (e) {} }};
 const corOk = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#888888';
 const TODOS_LOOKS = new Set([...CIVIS, ...UNIFORMES, ...ROUPAS.filter(r => r.c.p).map(r => r.c.p)]);
 const lookOk = l => { l = l || {}; const c = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null; return {p:TODOS_LOOKS.has(l.p) ? l.p : CIVIS[0], ct:c(l.ct), cp:c(l.cp), cs:c(l.cs), ac:lim(l.ac|0,0,5), c:Corpo.ok(l.c)}; };
