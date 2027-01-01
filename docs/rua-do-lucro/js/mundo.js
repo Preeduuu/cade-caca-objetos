@@ -34,7 +34,7 @@ function criarMateriais() {
         if (emi) { g.fillStyle = luz < .42 ? `hsl(${34+r()*14},85%,${46+r()*22}%)` : '#05070a'; g.fillRect(X,Y,W,H); }
         else { g.fillStyle='#6b7178'; g.fillRect(X-4,Y-4,W+8,H+10); const gr=g.createLinearGradient(X,Y,X+W*.4,Y+H); gr.addColorStop(0,'#40586b'); gr.addColorStop(.5,'#8fb0c4'); gr.addColorStop(1,'#2d4150'); g.fillStyle=gr; g.fillRect(X,Y,W,H); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(X+W/2-1,Y,3,H); r(); } } });
     return {map:textura(f(0)), emissiveMap:textura(f(1))}; };
-  MAT.liso = std({}); MAT.reboco = std(arq('reboco2')); MAT.tijolo = std(arq('tijolo')); MAT.piso = std({map:tx.piso, roughness:.35}); MAT.madeira = std({...arq('tabua'), roughness:.6}); MAT.cimento = std(arq('cimento')); MAT.pedra = std(arq('pedra')); MAT.granito = std({...arq('granilite'), roughness:.25});
+  MAT.liso = std({}); MAT.reboco = std(arq('reboco2')); MAT.areia = std({map:tx.reboco, roughness:1}); MAT.tijolo = std(arq('tijolo')); MAT.piso = std({map:tx.piso, roughness:.35}); MAT.madeira = std({...arq('tabua'), roughness:.6}); MAT.cimento = std(arq('cimento')); MAT.pedra = std(arq('pedra')); MAT.granito = std({...arq('granilite'), roughness:.25});
   MAT.asfalto = std({map:tx.asfalto, roughness:.95}); MAT.grama = std({...arq('grama'), roughness:1}); MAT.metal = std({roughness:.28, metalness:.75}); MAT.pintura = std({roughness:.22, metalness:.35});
   MAT.vidro = new T.MeshStandardMaterial({vertexColors:true, roughness:.06, metalness:.25, transparent:true, opacity:.38, depthWrite:false});
   MAT.espelho = std({roughness:.08, metalness:.85});
@@ -131,7 +131,7 @@ const LOTE_W = 46, LOTE_D = 46;
 const noLote = (i, x, z) => { const l = LOTES[i], s = l.r ? -1 : 1; return [l.x + s*x, l.z + s*z]; };
 /* altura do chão em cada lugar: calçada, rua, piso da loja */
 const CHAO = []; const chaoRet = (x,z,w,d,h) => CHAO.push([x-w/2,x+w/2,z-d/2,z+d/2,h]);
-function chao(x, z) { if (x > 1000) return 0; if (z > 106 && z < 190) return areia(z); let h = -.1; for (const c of CHAO) if (c[4] > h && x > c[0] && x < c[1] && z > c[2] && z < c[3]) h = c[4]; if (x*x+(z-14)*(z-14) < 30 && h < .1) h = .1; for (let i = 0; i < LOTES.length; i++) { const l = LOTES[i], s = l.r ? -1 : 1, a = (x-l.x)*s, b = (z-l.z)*s; if (Math.abs(a) < 23 && Math.abs(b) < 23) { h = Math.max(h,.04); if (Lotes.v[i]?.e?.b[0] && Math.abs(a) < 21 && b > -19 && (b < 10 || Math.abs(a) < 4 && b < 20.5)) h = .1; break; } } return h; }
+function chao(x, z) { if (x > 1000) return 0; if (z > 100) { const i = NoMar.chao(x,z); if (i !== null) return i; } if (z > 106 && z < 190) return areia(z); let h = -.1; for (const c of CHAO) if (c[4] > h && x > c[0] && x < c[1] && z > c[2] && z < c[3]) h = c[4]; if (x*x+(z-14)*(z-14) < 30 && h < .1) h = .1; for (let i = 0; i < LOTES.length; i++) { const l = LOTES[i], s = l.r ? -1 : 1, a = (x-l.x)*s, b = (z-l.z)*s; if (Math.abs(a) < 23 && Math.abs(b) < 23) { h = Math.max(h,.04); if (Lotes.v[i]?.e?.b[0] && Math.abs(a) < 21 && b > -19 && (b < 10 || Math.abs(a) < 4 && b < 20.5)) h = .1; break; } } return h; }
 const PUBL = {}; /* prédios de serviço: posição da porta */
 const ORDEM_PUBL = ['hotel','clinica','restaurante','mercado','roupas','academia','posto','concessionaria','prefeitura','corretora','estudio','usina'];
 const PONTOS = {porto:[182,-52], casa:[-128,62], centro:[0,14], praia:[40,88]};
@@ -174,6 +174,7 @@ function atualizarCeu(alvo, t, hf) { const h = hf ?? hora(); let i = 0; while (h
   const lua = V3(-.4,.8,.45).normalize(), dir = dia > .02 ? d : lua, quente = lim(Math.sin(a)*2.2,0,1); u.uSol.value.set('#ff9a50').lerp(_a.set('#fff3dc'), quente);
   sol.color.copy(u.uSol.value); if (dia <= .02) sol.color.set('#8fa8e0'); sol.intensity = dia > .02 ? 3.1*dia : 1.3; pocas.material.opacity = lim((.55-dia)*1.3,0,.62); pocas.visible = dia < .55; const gx = Math.round(alvo.x/2)*2, gz = Math.round(alvo.z/2)*2; sol.target.position.set(gx,0,gz); sol.position.set(gx+dir.x*90, dir.y*90, gz+dir.z*90);
   ambiente.intensity = mist(1.7,.6,dia); ambiente.color.set('#7f95d6').lerp(_a.set('#d6e8fa'), dia); cena.fog.color.copy(u.uBase.value); const em = lim(1.25-dia*1.4,0,1.1); for (const k of ACENDEM) MAT[k].emissiveIntensity = em;
+  cena.fog.near = Q.leve ? 70 : 120; cena.fog.far = Q.leve ? 260 : 420; if (Interior.a?.viagem && Jogo.ini) return Viagem.ceu(Interior.a, u, t);
   if (Interior.a && Jogo.ini && !Jogo.criando) { const s = Interior.a; sol.color.set('#fff6e6'); sol.intensity = 1.7; sol.target.position.set(s.cx,0,s.cz); sol.position.set(s.cx+16, 60, s.cz+26); ambiente.intensity = 2.7; ambiente.color.set('#fffaf2'); pocas.visible = false; }
   mar.material.normalMap.offset.set(t*.012, t*.02); const fase = Math.floor(h*1.5); if (fase !== _ultEnv) { _ultEnv = fase; const v = ceu.parent; cenaCeu.add(ceu); const rt = pmrem.fromScene(cenaCeu, 0, .1, 50); v.add(ceu); if (cena.environment) cena.environment.dispose?.(); cena.environment = rt.texture; for (const k in MAT) if ('envMapIntensity' in MAT[k]) MAT[k].envMapIntensity = .55; } }
 function iniciar3D(canvas) {
