@@ -1,5 +1,5 @@
 /* SW.JS — guarda o jogo no aparelho para abrir rápido e funcionar como app. Mudou o jogo? Troque a VERSAO. */
-const VERSAO = 'rdl-22';
+const VERSAO = 'rdl-23';
 const BASE = ['./','index.html','css/estilo.css','app.webmanifest?v=22','icone2-192.png','logo.png','libs/three.min.js','fontes/lilita.woff2','fontes/rubik-500.woff2','fontes/rubik-700.woff2',...['dados','som','mundo','obj','fisica','arquitetura','cidade','gente','corpo','criador','estado','rede','conta','lotes','minijogos','ui','main','itens','produtos','hotel','bichos','brinca','norte','mar','combate','risco','viagem','noite','vivo','servicos','vagas','tempo','direcao','moveis','empresa','grupo','prateleira','dados-vida','perguntas','papo','conversa','pizza','cozinha','oficios','tarefas','filmes','interior','salas','trabalho','vida','assina','planta','casa','eu','lar','achados','entrega','onibus'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSAO).then(c => c.addAll(BASE.map(u => new Request(u, {cache:'reload'})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('rdl-') && k !== VERSAO && k !== 'rdl-modelos7').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
