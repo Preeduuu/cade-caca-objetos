@@ -64,9 +64,9 @@ const SALAS = {
   }, {fregueses:[[2,-8.4,Math.PI,'halter',7],[-5,3.4,0,'bebe',4],[6,-3.8,Math.PI,'cruza',5]], extrasGente:2}); },
 
   /* ---------- CONCESSIONÁRIA: os carros estão no salão ---------- */
-  concessionaria() { return sala('concessionaria', 'Concessionária', 40, 26, {cor:corTipo('concessionaria'), piso:'#dfe3e7', parede:'#f3f4f5', rodape:'#d2412f', h:5}, s => {
-    CARROS.forEach((c,i) => { const x = -15.2+(i%5)*7.6, z = i < 5 ? -7.5 : 1.2; s.m.cil(x,0,z,3.1,.12,'#f7f7f5','metal'); s.ob(c.f, x, .12, z, .6, .92, c.cor); s.placa(c.n, x, .75, z+3.3, 2.6, .5, 0, '#1a1512', '#ffd21f'); s.uso(x, z+3.4, 2, () => S.carros.includes(i) ? `${c.n}: é seu` : `Ver ${c.n}: ${grana(c.pr)}`, () => UI.carro(i), 'carro'); });
-    s.movel('pc', 14, 9.4, 0); s.uso(14, 11, 1.7, vagaTxt('concessionaria'), () => Turno.comecar('concessionaria'), 'cel'); s.movel('sofa', -14, 10, 0); usoCasa(s, 'sofa', -14, 11.2); s.vaga(14, 8.2, 0); s.vaga(0, 5.5, 0, '', [[-7,5.6,Math.PI,'fala',5],[8,5.6,Math.PI,'fala',5],[0,-3,Math.PI,'zap',4]]);
+  concessionaria() { return sala('concessionaria', 'Concessionária', 50, 36, {cor:corTipo('concessionaria'), piso:'#dfe3e7', parede:'#f3f4f5', rodape:'#d2412f', h:5}, s => {
+    /* seis por fileira, do mais barato ao mais caro: cada carro no seu lugar, por mais que a lista cresça */ CARROS.map((c,i) => [c,i]).sort((a,b) => a[0].pr-b[0].pr).forEach(([c,i],n) => { const x = -19+(n%6)*7.6, z = -12.5+Math.floor(n/6)*8.6; s.m.cil(x,0,z,3.1,.12,'#f7f7f5','metal'); s.ob(c.f, x, .12, z, .6, .92*(c.e||1), c.cor); s.placa(c.n, x, .75, z+3.3, 2.6, .5, 0, '#1a1512', '#ffd21f'); s.uso(x, z+3.4, 2, () => S.carros.includes(i) ? `${c.n}: é seu` : `Ver ${c.n}: ${grana(c.pr)}`, () => UI.carro(i), 'carro'); });
+    s.movel('pc', 14, 14, 0); s.uso(14, 15.6, 1.7, vagaTxt('concessionaria'), () => Turno.comecar('concessionaria'), 'cel'); s.movel('sofa', -14, 14.6, 0); usoCasa(s, 'sofa', -14, 15.8); s.vaga(14, 12.8, 0); s.vaga(0, 10.6, 0, '', [[-7,10.6,Math.PI,'fala',5],[8,10.6,Math.PI,'fala',5],[0,-8.2,Math.PI,'zap',4]]);
   }, {fregueses:[[-11,5.4,Math.PI,'zap',5],[4,5.4,Math.PI,'fala',5],[12,-3.4,Math.PI,'',5]], extrasGente:3}); },
 
   /* ---------- ESTÚDIO DE JOGOS ---------- */
@@ -115,7 +115,7 @@ clinica() { return sala('clinica', 'Clínica', 32, 22, {cor:'#1f8fa3', piso:'#cf
 
   /* ---------- POSTO: conveniência ---------- */
   posto() { return sala('posto', 'Conveniência do Posto', 16, 11, {cor:corTipo('posto'), piso:'#eceae2', parede:'#f7f0d8', rodape:'#f0b429'}, s => {
-    Compras.gondola(s, -3.4, -.4, 'biscoito', 1); Compras.gondola(s, 1.2, -.4, 'refri', 1); Compras.freezer(s, -4.6, -4.9, 'agua', 1); Compras.freezer(s, .4, -4.9, 'leite', 1); s.movel('balcao', 5.6, -1, 3, '#f0b429'); s.uso(4.3, -1, 1.6, 'Café e pão de queijo: R$ 12', pago(12, () => { sacia({fome:24, energia:14}); soma('comeu'); }), 'garfo'); s.uso(5.4, 2, 1.7, vagaTxt('posto'), () => { Interior.sair().then(() => Turno.comecar('posto')); }, 'bomba'); s.uso(-6.4, 2, 1.7, 'Usar o banheiro', USOS.vaso[2], 'banho'); s.ob('porcelain_toilet', -7.3, 0, 2, Math.PI/2, 1); s.vaga(6.9, -1, -Math.PI/2);
+    Compras.gondola(s, -3.4, -.4, 'biscoito', 1); Compras.gondola(s, 1.2, -.4, 'refri', 1); Compras.freezer(s, -4.6, -4.9, 'agua', 1); Compras.freezer(s, .4, -4.9, 'leite', 1); s.movel('balcao', 5.6, -1, 3, '#f0b429'); s.uso(4.3, -1, 1.6, 'Café e pão de queijo: R$ 12', pago(12, () => { sacia({fome:24, energia:14}); soma('comeu'); }), 'garfo'); s.uso(4.3, .7, 1.5, () => Compras.n() ? `Pagar no caixa: ${grana(Compras.total())}` : 'Caixa: pegue algo na prateleira', () => Compras.passar(), 'ficha'); s.uso(5.4, 2.6, 1.5, vagaTxt('posto'), () => { Interior.sair().then(() => Turno.comecar('posto')); }, 'bomba'); s.ob('porcelain_toilet', -7.3, 0, 3.9, Math.PI/2, 1); Banheiro.cabine(s, -6.7, 3.9, 2.5, 2.2, 1); s.vaga(6.9, -1, -Math.PI/2);
   }, {fregueses:[[-1,1.8,Math.PI,'zap',5],[3,-3,Math.PI,'',4]], extrasGente:1}); },
 
   /* ---------- USINA ---------- */

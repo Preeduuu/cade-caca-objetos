@@ -38,7 +38,7 @@ const Criador = {
     if (f === 'corpo') return this.barras('corpo');
     if (f === 'rosto') return this.bolas('pele', TONS.map(t => t[2]), 'Cor da pele')+this.barras('rosto');
     if (f === 'olhos') return this.bolas('olho', COR_OLHO.map(o => o[1]), 'Cor dos olhos')+this.barras('olhos')+this.fotos('sob', Array.from({length:12}, (_,i) => [i, 'eyebrow'+String(i+1).padStart(3,'0'), i+1]), 'Sobrancelha', 's_')+`<h3>Cílios</h3><div class="ops">${[0,1,2,3].map(i => btn('cria', 'cil:'+i, 'Tipo '+(i+1), this.e().cil === i ? 'on' : '')).join('')}</div>`;
-    if (f === 'cabelo') return this.bolas('corCab', COR_CABELO, 'Cor do cabelo')+this.fotos('cab', lista(CABELOS, () => 1), 'Corte', 'h_');
+    if (f === 'cabelo') return this.bolas('corCab', COR_CABELO, 'Cor do cabelo')+this.fotos('cab', lista(CABELOS, x => x[2] !== 9), 'Corte', 'h_');
     if (f === 'roupa') return (c ? this.fotos('roupa', lista(CONJUNTOS, (x,i) => !x[3] || S.closet.includes('r'+i) || this.e().roupa === i), 'Roupa', 'r_')+this.fotos('pe', CALCADOS.map((x,i) => [i,...x]), 'Calçado', 't_') : '')+this.cor('ct','Tingir a parte de cima')+this.cor('cp','Tingir a parte de baixo')+this.cor('cs','Tingir o calçado')+'<p class="nota">Terno, vestido de festa, óculos, chapéu e coroa se compram na loja de roupas.</p>';
     return this.barras(f); },
 

@@ -53,7 +53,7 @@ const AMBIENTE = {
   banco:s => { s.estar(-5.5,2.2).lustre(0,0); s.ob('persian_rug',0,.012,-1.6,0,1.6); for (const x of [-9.4,-4.7,0,4.4]) { s.m.cil(x,0,-2.6,.16,.03,'#d9b45a','metal'); s.m.cil(x,.03,-2.6,.025,.95,'#d9b45a','metal'); if (x < 4) s.m.cx(x+2.3,.82,-2.6,4.5,.05,.03,'#7d1f2b'); } },
   roupas:s => { s.lustre(3,-1.5,3.6,.6); s.movel('sofa',-3,6.8,2); s.ob('persian_rug',-3,.012,5.4,0,1.1); for (const x of [-9,-5]) s.pendente(x,-4,'#d9417f'); },
   estudio:s => { s.ob('persian_rug',-2,.012,3.4,0,1.4); for (const [x,z] of [[-10,-3.7],[-5.5,-3.7],[-1,-3.7]]) s.pendente(x,z,'#8a3fd1'); for (let i=0;i<5;i++) s.m.cx(-9+i*3,3.4,-9.9,1.6,.9,.04,['#ff7a59','#38c6b4','#ffd21f','#8a3fd1','#2f9bd6'][i],'brilho'); },
-  concessionaria:s => { s.estar(-13,6,1); for (let x=-12;x<=12;x+=6) s.m.cx(x,4.05,0,.14,.06,16,'#ffffff','brilho'); },
+  concessionaria:s => { s.estar(-21,11.5,1); for (let x=-19;x<=19;x+=7.6) s.m.cx(x,4.05,-4,.14,.06,24,'#ffffff','brilho'); },
   corretora:s => { s.estar(-4,4.6).lustre(5,4.6,3.5,.45); },
   prefeitura:s => { s.estar(-8.5,3.4,1); s.lustre(0,1,4.2,.9); for (const [x,c] of [[-2.4,'#2f9e58'],[2.4,'#1746a8']]) { s.m.cil(x,0,-7.4,.04,2.9,'#d9b45a','metal'); s.m._põe(GEO.cubo,'tinta',c,new T.Matrix4().compose(V3(x+.3,2.1,-7.4), new T.Quaternion().setFromEuler(new T.Euler(0,0,-.12)), V3(.6,1.3,.03))); } },
   usina:s => { for (let i=0;i<14;i++) s.m.cx(1.6+i*.8,.006,1.4,.4,.012,.16,i%2 ? '#1a1512' : '#ffd21f'); for (const [x,z] of [[-8,-2],[0,3]]) s.pendente(x,z,'#e0b23a'); s.m.f('cil',0,4.1,-9.6,.4,26,.4,'#1f8f86','pintura',0,0,Math.PI/2); s.m.f('cil',0,3.5,-9.7,.22,26,.22,'#d9a21b','pintura',0,0,Math.PI/2); },
