@@ -41,7 +41,7 @@ const SALAS = {
     s.mesas = [[-9,5],[-3.5,5],[3.5,5],[9,5],[-9,0],[9,0],[-3.5,-.5],[3.5,-.5]]; s.mesas.forEach(([x,z],i) => { s.movel('mesa1', x, z); s.uso(x, z+1.2, 1.6, 'Sentar e pedir', () => Servir.sentar(s, i), 'garfo'); });
     for (const x of [-7,-2.4,2.4,7]) s.movel('balcao', x, -5.6, 0, '#7d1f2b'); s.movel('fogao', -5, -9.9); s.movel('forno', 1, -9.6, 0); s.movel('geladeira', 7, -10.2); s.movel('fogao', -9.6, -9.9); s.placa('Cozinha', 0, 3.4, -10.9, 5, .9, 0, '#7d1f2b');
     s.janela(-13.95, 1, 3, 6, 2.2, 1).janela(13.95, 1, 3, 6, 2.2, 1); s.ob('potted_lucky_bamboo', -13, 0, 9.8, 0, 2).ob('potted_lucky_bamboo', 13, 0, 9.8, 1, 2).ob('grand_piano', 11.6, 0, -4.6, -1, 1); usoCasa(s, 'piano', 10.4, -3.4); s.uso(-9.4, -4.4, 1.8, vagaTxt('restaurante'), () => Turno.comecar('restaurante', {lugares:s.mesas.map(m => [m[0], m[1]-1.1]), balcao:[[-7,-4.6],[-4.7,-4.6],[-2.4,-4.6],[2.4,-4.6],[4.7,-4.6],[7,-4.6]]}), 'cel'); s.usos.at(-1).x = s.cx-11.4;
-    Pizza.monta(s); s.vaga(-5, -8.7, Math.PI); s.vaga(-1.6, -7.6, 0, 'trab'); s.vaga(0, 2.4, 0, '', [[-6,2.4,0,'fala',3],[0,-4.4,Math.PI,'trab',4],[6,2.4,0,'fala',4],[0,2.4,0,'',2]]); [[-9,0],[3.5,5],[9,0]].forEach(([x,z],i) => s.pessoa({x, z:z-.98, r:0, a:'senta', senta:1, y:.02}));
+    Pizza.monta(s); Chef.movel(s); s.vaga(-5, -8.7, Math.PI); s.vaga(-1.6, -7.6, 0, 'trab'); s.vaga(0, 2.4, 0, '', [[-6,2.4,0,'fala',3],[0,-4.4,Math.PI,'trab',4],[6,2.4,0,'fala',4],[0,2.4,0,'',2]]); [[-9,0],[3.5,5],[9,0]].forEach(([x,z],i) => s.pessoa({x, z:z-.98, r:0, a:'senta', senta:1, y:.02}));
   }); },
 
   /* ---------- LOJA DE ROUPAS ---------- */
