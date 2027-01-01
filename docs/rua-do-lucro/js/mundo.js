@@ -2,14 +2,21 @@
    A ideia central é a classe Malha: junta milhares de pecinhas num só objeto, por isso roda no celular. */
 const T = THREE;
 const V3 = (x, y, z) => new T.Vector3(x, y, z);
-const Q = {alto: true};
+/* iPhone e iPad: o Safari fecha a página que passa do limite de memória, então lá tudo é carregado em versão menor */
+const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform||'') && navigator.maxTouchPoints > 1 || /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+const Q = {alto:true, leve:/[?&]leve/.test(location.search) || APPLE && navigator.maxTouchPoints > 1 || (navigator.deviceMemory||8) <= 3};
+/* caiu sozinho da última vez? volta no gráfico leve (main.js marca e desmarca "aberto") */
+try { const t = +localStorage.getItem('rdl:aberto'); if (t && Date.now()-t < 20*6e4) { Q.caiu = true; Q.leve = true; Q.alto = false; Q.fixo = true; } } catch {}
+/* depois que a placa de vídeo recebe os dados, a cópia do processador pode ir embora */
+function solta() { this.array = null; }
 let farol, cena, cam, ren, sol, ceu, ambiente, mar;
 const COLS = []; /* paredes invisíveis: {x1,x2,z1,z2,h,g} — g é o grupo (lote) */
 const colisor = (x, z, w, d, h = 5, g = '') => COLS.push({x1:x-w/2, x2:x+w/2, z1:z-d/2, z2:z+d/2, h, g});
 
 /* ---------- texturas desenhadas em código ---------- */
 function tela(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; }
-function textura(c, rep = true, srgb = true) { const t = new T.CanvasTexture(c); if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
+const reduz = c => Q.leve && c.width > 512 ? tela(c.width/2, Math.round(c.height/2), (g,w,h) => g.drawImage(c,0,0,w,h)) : c;
+function textura(c, rep = true, srgb = true) { c = reduz(c); const t = new T.CanvasTexture(c); if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
 function ruido(g, w, h, n, a, b, alfa, tam = 2) { const r = semente(n + a); for (let i = 0; i < n; i++) { g.fillStyle = r() < .5 ? a : b; g.globalAlpha = alfa * r(); g.fillRect(r() * w, r() * h, 1 + r() * tam, 1 + r() * tam); } g.globalAlpha = 1; }
 const MAT = {};
 function criarMateriais() {
@@ -49,11 +56,13 @@ function geos() {
   for (let i=0;i<p.count;i++) { const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join(); const s = m[k] ??= .78+r()*.42; p.setXYZ(i,p.getX(i)*s,p.getY(i)*s*.9,p.getZ(i)*s); } co.computeVertexNormals(); GEO.copa = co;
 }
 const _c = new T.Color(), _m = new T.Matrix4(), _n = new T.Matrix3(), _v = new T.Vector3(), _e = new T.Euler(), _q = new T.Quaternion(), _s = new T.Vector3();
+/* lista de números que cresce sozinha: gasta um quarto da memória de uma lista comum */
+class Lista { constructor() { this.a = new Float32Array(768); this.n = 0; } push(...v) { if (this.n+v.length > this.a.length) { const b = new Float32Array(Math.max(this.a.length*1.7|0, this.n+v.length)); b.set(this.a.subarray(0,this.n)); this.a = b; } for (let i=0;i<v.length;i++) this.a[this.n++] = v[i]; } }
 class Malha {
   constructor(tag = '') { this.tag = tag; this.g = {}; this.pilha = [new T.Matrix4()]; }
   em(x, y, z, ry = 0) { this.pilha.push(this.pilha.at(-1).clone().multiply(new T.Matrix4().makeRotationY(ry).setPosition(x, y, z))); return this; }
   sai() { this.pilha.pop(); return this; }
-  _b(m) { return this.g[m] ??= {p:[], n:[], c:[], u:[]}; }
+  _b(m) { return this.g[m] ??= {p:new Lista(), n:new Lista(), c:new Lista(), u:new Lista()}; }
   _põe(geo, mat, cor, M, uv) { const b = this._b(mat), P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, I = geo.index; _m.multiplyMatrices(this.pilha.at(-1), M); _n.getNormalMatrix(_m); _c.set(cor);
     const n = I ? I.count : P.count; for (let i = 0; i < n; i++) { const k = I ? I.getX(i) : i; _v.fromBufferAttribute(P, k).applyMatrix4(_m); b.p.push(_v.x,_v.y,_v.z); _v.fromBufferAttribute(N, k).applyMatrix3(_n).normalize(); b.n.push(_v.x,_v.y,_v.z); b.c.push(_c.r,_c.g,_c.b); b.u.push(U ? U.getX(k)*(uv||1) : 0, U ? U.getY(k)*(uv||1) : 0); } return this; }
   /* caixa: x,z no centro, y na base; o desenho da textura acompanha o tamanho em metros */
@@ -65,13 +74,14 @@ class Malha {
   /* objeto pronto da pasta obj */
   obj(n, x, y, z, ry = 0, e = 1, cor) { if (!this.tag && y > 0 && y < .05 && this.pilha.length === 1) y = Math.max(y, chao(x,z)); Obj.por(n, new T.Matrix4().multiplyMatrices(this.pilha.at(-1), new T.Matrix4().compose(V3(x,y,z), new T.Quaternion().setFromEuler(new T.Euler(0,ry,0)), V3(e,e,e))), this.tag, cor); return this; }
   cil(x, y, z, r, h, cor, mat) { return this.f('cil', x, y+h/2, z, r*2, h, r*2, cor, mat); }
-  fim(sombra = true) { const G = new T.Group(); for (const k in this.g) { const b = this.g[k], q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(b.p,3)); q.setAttribute('normal', new T.Float32BufferAttribute(b.n,3)); q.setAttribute('color', new T.Float32BufferAttribute(b.c,3)); q.setAttribute('uv', new T.Float32BufferAttribute(b.u,2));
+  fim(sombra = true) { const G = new T.Group(); for (const k in this.g) { const b = this.g[k], q = new T.BufferGeometry(); const n = b.p.n/3, no = new Int8Array(n*4), co = new Uint16Array(n*4); for (let i=0;i<n;i++) for (let k=0;k<3;k++) { no[i*4+k] = b.n.a[i*3+k]*127; co[i*4+k] = b.c.a[i*3+k]*65535; } for (let i=0;i<n;i++) co[i*4+3] = 65535;
+      q.setAttribute('position', new T.BufferAttribute(b.p.a.slice(0,n*3),3)); q.setAttribute('normal', new T.BufferAttribute(no,4,true)); q.setAttribute('color', new T.BufferAttribute(co,4,true)); q.setAttribute('uv', new T.BufferAttribute(b.u.a.slice(0,n*2),2)); q.computeBoundingSphere(); delete this.g[k]; if (!this.tag) for (const a in q.attributes) q.attributes[a].onUpload(solta);
       const m = new T.Mesh(q, MAT[k]); m.castShadow = sombra && k !== 'vidro' && k !== 'brilho'; m.receiveShadow = k !== 'brilho'; m.userData.meu = true; G.add(m); } return G; }
 }
 const limpar = g => { g.traverse(o => { if (o.userData.meu) o.geometry.dispose(); if (o.userData.placa) { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } }); g.removeFromParent(); };
 /* placa com texto */
-function placa(txt, w, h, fundo = '#14202b', letra = '#ffffff', luz = true) { const c = tela(512, Math.round(512*h/w), (g, W, H) => { g.fillStyle = fundo; g.fillRect(0,0,W,H); let t = H*.62; g.font = `700 ${t}px Outfit, Arial`; const m = g.measureText(txt).width; if (m > W*.9) t *= W*.9/m; g.font = `700 ${t}px Outfit, Arial`; g.fillStyle = letra; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt, W/2, H/2+t*.04); });
-  const mt = luz ? new T.MeshBasicMaterial({map:textura(c,false)}) : new T.MeshStandardMaterial({map:textura(c,false)}); const m = new T.Mesh(new T.PlaneGeometry(w,h), mt); m.userData.placa = true; return m; }
+function placa(txt, w, h, fundo = '#14202b', letra = '#ffffff', luz = true) { const pinta = (g, W, H) => { g.fillStyle = fundo; g.fillRect(0,0,W,H); let t = H*.62; g.font = `700 ${t}px Rubik, Arial`; const m = g.measureText(txt).width; if (m > W*.9) t *= W*.9/m; g.font = `700 ${t}px Rubik, Arial`; g.fillStyle = letra; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, W/2, H/2+t*.04); g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(0,0,W,H*.5); g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = H*.05; g.strokeRect(0,0,W,H); }, c = tela(512, Math.round(512*h/w), pinta), tx = textura(c,false); if (!placa.fonte) document.fonts?.load('700 40px Rubik').then(() => { placa.fonte = 1; pinta(c.getContext('2d'), c.width, c.height); tx.needsUpdate = true; }).catch(() => {});
+  const m = new T.Mesh(new T.PlaneGeometry(w,h), luz ? new T.MeshBasicMaterial({map:tx}) : new T.MeshStandardMaterial({map:tx})); m.userData.placa = true; return m; }
 
 /* ---------- MÓVEIS E MÁQUINAS: cada estação usa um destes ---------- */
 const MOVEL = {
@@ -121,7 +131,7 @@ const LOTE_W = 46, LOTE_D = 46;
 const noLote = (i, x, z) => { const l = LOTES[i], s = l.r ? -1 : 1; return [l.x + s*x, l.z + s*z]; };
 /* altura do chão em cada lugar: calçada, rua, piso da loja */
 const CHAO = []; const chaoRet = (x,z,w,d,h) => CHAO.push([x-w/2,x+w/2,z-d/2,z+d/2,h]);
-function chao(x, z) { if (x > 1000) return 0; let h = -.1; for (const c of CHAO) if (c[4] > h && x > c[0] && x < c[1] && z > c[2] && z < c[3]) h = c[4]; if (x*x+(z-14)*(z-14) < 30 && h < .1) h = .1; for (let i = 0; i < LOTES.length; i++) { const l = LOTES[i], s = l.r ? -1 : 1, a = (x-l.x)*s, b = (z-l.z)*s; if (Math.abs(a) < 23 && Math.abs(b) < 23) { h = Math.max(h,.04); if (Lotes.v[i]?.e?.b[0] && Math.abs(a) < 21 && b > -19 && (b < 10 || Math.abs(a) < 4 && b < 20.5)) h = .1; break; } } return h; }
+function chao(x, z) { if (x > 1000) return 0; if (z > 106 && z < 190) return areia(z); let h = -.1; for (const c of CHAO) if (c[4] > h && x > c[0] && x < c[1] && z > c[2] && z < c[3]) h = c[4]; if (x*x+(z-14)*(z-14) < 30 && h < .1) h = .1; for (let i = 0; i < LOTES.length; i++) { const l = LOTES[i], s = l.r ? -1 : 1, a = (x-l.x)*s, b = (z-l.z)*s; if (Math.abs(a) < 23 && Math.abs(b) < 23) { h = Math.max(h,.04); if (Lotes.v[i]?.e?.b[0] && Math.abs(a) < 21 && b > -19 && (b < 10 || Math.abs(a) < 4 && b < 20.5)) h = .1; break; } } return h; }
 const PUBL = {}; /* prédios de serviço: posição da porta */
 const ORDEM_PUBL = ['hotel','clinica','restaurante','mercado','roupas','academia','posto','concessionaria','prefeitura','corretora','estudio','usina'];
 const PONTOS = {porto:[182,-52], casa:[-128,62], centro:[0,14], praia:[40,88]};
@@ -149,7 +159,7 @@ function criarCeu() {
       #include <colorspace_fragment>
       }`});
   ceu = new T.Mesh(new T.SphereGeometry(10,32,16), mt); ceu.frustumCulled = false; ceu.renderOrder = -1; cena.add(ceu);
-  sol = new T.DirectionalLight(0xffffff, 3); sol.castShadow = true; sol.shadow.mapSize.set(2048,2048); const c = sol.shadow.camera; c.left=c.bottom=-42; c.right=c.top=42; c.near=1; c.far=220; sol.shadow.bias=-.0004; sol.shadow.normalBias=.03; cena.add(sol, sol.target); farol = new T.SpotLight(0xffe9c0, 0, 46, .55, .6, 1.1); cena.add(farol, farol.target);
+  sol = new T.DirectionalLight(0xffffff, 3); sol.castShadow = true; sol.shadow.mapSize.set(Q.leve ? 1024 : 2048, Q.leve ? 1024 : 2048); const c = sol.shadow.camera; c.left=c.bottom=-42; c.right=c.top=42; c.near=1; c.far=220; sol.shadow.bias=-.0004; sol.shadow.normalBias=.03; cena.add(sol, sol.target); farol = new T.SpotLight(0xffe9c0, 0, 46, .55, .6, 1.1); cena.add(farol, farol.target);
   ambiente = new T.HemisphereLight(0xcfe6ff, 0x8a7a5c, .7); cena.add(ambiente); cena.fog = new T.Fog(0xbfd6e4, 120, 420);
   pmrem = new T.PMREMGenerator(ren); cenaCeu = new T.Scene();
 }
@@ -167,9 +177,9 @@ function atualizarCeu(alvo, t, hf) { const h = hf ?? hora(); let i = 0; while (h
   if (Interior.a && Jogo.ini && !Jogo.criando) { const s = Interior.a; sol.color.set('#fff6e6'); sol.intensity = 1.7; sol.target.position.set(s.cx,0,s.cz); sol.position.set(s.cx+16, 60, s.cz+26); ambiente.intensity = 2.7; ambiente.color.set('#fffaf2'); pocas.visible = false; }
   mar.material.normalMap.offset.set(t*.012, t*.02); const fase = Math.floor(h*1.5); if (fase !== _ultEnv) { _ultEnv = fase; const v = ceu.parent; cenaCeu.add(ceu); const rt = pmrem.fromScene(cenaCeu, 0, .1, 50); v.add(ceu); if (cena.environment) cena.environment.dispose?.(); cena.environment = rt.texture; for (const k in MAT) if ('envMapIntensity' in MAT[k]) MAT[k].envMapIntensity = .55; } }
 function iniciar3D(canvas) {
-  ren = new T.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'}); ren.shadowMap.enabled = true; /* a placa recusou o programa das pessoas? desenha do jeito simples */ ren.debug.onShaderError = (gl, p, vs, fs) => { const e = (gl.getShaderInfoLog(vs)||'')+(gl.getShaderInfoLog(fs)||'')+(gl.getProgramInfoLog(p)||''), gente = /tAnim/.test(gl.getShaderSource(vs)||''); console.error('Programa de vídeo:', e.slice(0,300)); if (gente) setTimeout(() => Gente3D.usaSimples(e.slice(0,120) || 'programa recusado'), 0); }; ren.shadowMap.type = T.PCFSoftShadowMap; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = .82;
-  cena = new T.Scene(); cam = new T.PerspectiveCamera(60, 1, .15, 900); criarMateriais(); geos(); criarCeu(); criarCidade(); ajustarTela(); addEventListener('resize', ajustarTela); }
-function ajustarTela() { if (document.activeElement?.tagName === 'INPUT' && matchMedia('(pointer:coarse)').matches) return; Tela.medir(); const w = Tela.w, h = Tela.h; ren.setPixelRatio(Math.min(devicePixelRatio || 1, Q.alto ? 1.75 : 1)); ren.setSize(w, h, false); cam.aspect = w/h; cam.fov = w < h ? 72 : h < 520 ? 52 : 56; cam.updateProjectionMatrix(); if (sol.castShadow !== Q.alto) { sol.castShadow = Q.alto; for (const k in MAT) MAT[k].needsUpdate = true; } }
+  ren = new T.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'}); ren.shadowMap.enabled = true; canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); Reabre.ja('O vídeo do aparelho reiniciou'); }); /* a placa recusou o programa das pessoas? desenha do jeito simples */ ren.debug.onShaderError = (gl, p, vs, fs) => { const e = (gl.getShaderInfoLog(vs)||'')+(gl.getShaderInfoLog(fs)||'')+(gl.getProgramInfoLog(p)||''), gente = /tAnim/.test(gl.getShaderSource(vs)||''); console.error('Programa de vídeo:', e.slice(0,300)); if (gente) setTimeout(() => Gente3D.usaSimples(e.slice(0,120) || 'programa recusado'), 0); }; ren.shadowMap.type = T.PCFSoftShadowMap; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = .82;
+  cena = new T.Scene(); cam = new T.PerspectiveCamera(60, 1, .15, 900); criarMateriais(); geos(); prepararProdutos(); criarCeu(); criarCidade(); ajustarTela(); addEventListener('resize', ajustarTela); }
+function ajustarTela() { if (document.activeElement?.tagName === 'INPUT' && matchMedia('(pointer:coarse)').matches) return; Tela.medir(); const w = Tela.w, h = Tela.h; ren.setPixelRatio(Math.min(devicePixelRatio || 1, Q.alto ? (Q.leve ? 1.5 : 1.75) : 1)); ren.setSize(w, h, false); cam.aspect = w/h; cam.fov = w < h ? 72 : h < 520 ? 52 : 56; cam.updateProjectionMatrix(); if (sol.castShadow !== Q.alto) { sol.castShadow = Q.alto; for (const k in MAT) MAT[k].needsUpdate = true; } }
 
 /* TELA: o jogo é sempre deitado. Se o celular está em pé, giramos tudo 90 graus. */
 const Tela = {w:1, h:1, gira:false, medir() { const W = innerWidth, H = innerHeight, toque = matchMedia('(pointer:coarse)').matches; this.gira = toque && H > W; this.w = this.gira ? H : W; this.h = this.gira ? W : H; const a = $('app'), s = a.style; s.width = this.w+'px'; s.height = this.h+'px'; s.transform = this.gira ? `rotate(90deg) translateY(-${W}px)` : ''; s.setProperty('--vh', this.h/100+'px'); s.setProperty('--vw', this.w/100+'px'); a.classList.toggle('baixo', this.h < 540); a.classList.toggle('largo', this.w > 900 && this.h >= 540); },

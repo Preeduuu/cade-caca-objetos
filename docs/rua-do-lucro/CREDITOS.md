@@ -8,6 +8,7 @@ Tudo aqui permite uso comercial. Onde a licença é MIT ou OFL, os arquivos da p
 | Corpo, rosto, pele, cabelos e roupas do criador | MakeHuman e MPFB2, com peças de MargaretToigo, Cortu, RehmanPolanski, culturalibre e sonntag78 | CC0 | http://www.makehumancommunity.org (lista em `licencas/humanforge-pecas-CC0.md`) |
 | Pacote e método de montagem do corpo | HumanForge | MIT | `licencas/humanforge-MIT.txt` |
 | Carros, coqueiros, igreja, galpão, móveis, animais, poste antigo, hidrante, barco e estátuas | Mint e Poly Haven (modelos gerados por IA, publicados em CC0), pelo acervo ChrisWu132/real-3d-models | CC0 | https://github.com/ChrisWu132/real-3d-models |
+| Móveis, comidas, quadros, plantas e animais de Poly Haven e Mint | Poly Haven e Mint, pelo mesmo acervo | CC0 | https://polyhaven.com |
 | Texturas de parede, telha, fachada de torre, grama e piso | ambientCG e Poly Haven | CC0 | https://ambientcg.com e https://polyhaven.com |
 | Sons de rua, mar, motor, passos e ferramentas | Meta Open Sound | CC0 | https://github.com/facebookincubator/Meta-open-sound |
 | Caixa registradora, moedas, cliques e avisos | wyzowl/sfx-kit | CC0 | https://github.com/wyzowl/sfx-kit |
@@ -17,4 +18,4 @@ Tudo aqui permite uso comercial. Onde a licença é MIT ou OFL, os arquivos da p
 | Letras Lilita One e Rubik | Juan Montoreano; Hubert e Fischer | OFL 1.1 | https://fonts.google.com |
 | Motor 3D | three.js | MIT | https://threejs.org |
 
-As lojas, casas, prédios, azulejos e árvores de copa da cidade, o mapa, as máquinas das empresas, a interface e o código foram feitos para este jogo.
+Os cabelos cacheados e ondulados, os rótulos dos produtos, as lojas, casas, prédios, azulejos e árvores de copa da cidade, o mapa, as máquinas das empresas, a interface e o código foram feitos para este jogo.

@@ -28,22 +28,30 @@ const Papo = {t:2, fila:[], quem:[],
 /* ---------- SENTAR: toda cadeira, sofá e banco do jogo entra nesta lista sozinho ---------- */
 const PIF = Math.PI;
 const LUGARES = {mesa1:[[0,.95,PIF],[0,-.95,0]], poltrona:[[0,-.04,PIF]], sofa:[[-.48,-.08,PIF],[.48,-.08,PIF]], bancoIgreja:[[-1.1,0,PIF],[0,0,PIF],[1.1,0,PIF]], mesaJantar:[[-.5,.8,PIF],[.5,.8,PIF],[-.5,-.8,0],[.5,-.8,0]], mesa:[[-1,.85,PIF],[1,.85,PIF],[-1,-.85,0],[1,-.85,0]], pc:[[1.5,-.6,2.6]]};
-const LUGAR_OBJ = {park_bench:[[-.42,.02,0],[.42,.02,0]], office_desk_chair:[[0,0,0]]};
+const LUGAR_OBJ = {park_bench:[[-.42,.02,0],[.42,.02,0]], office_desk_chair:[[0,0,0]], mid_century_lounge_chair:[[0,0,0]], SchoolChair_01:[[0,0,0]], vintage_day_bed:[[-.45,.05,0],[.45,.05,0]], porcelain_toilet:[[0,.06,0]]};
+/* onde dá para deitar quando não há cama: [onde ficam os pés (x), fundo (z), altura] */
+const DEITAR = {sofa:[-.86,-.06,.37], park_bench:[-.86,.06,.42], vintage_day_bed:[-.86,.05,.38]};
 const Assentos = {l:[],
-  por(M, pontos, tag) { if (/deco|prato|esteira|carrinho/.test(tag)) return; const e = M.elements, g = Math.atan2(e[8], e[0]), v = new T.Vector3(); for (const [x,z,r] of pontos) { v.set(x,0,z).applyMatrix4(M); this.l.push({x:v.x, y:v.y, z:v.z, r:g+r, tag}); } },
-  tirar(tag) { this.l = this.l.filter(a => a.tag !== tag); },
+  por(M, pontos, tag, tipo) { if (/deco|prato|esteira|carrinho/.test(tag)) return; const e = M.elements, g = Math.atan2(e[8], e[0]), v = new T.Vector3(), D = DEITAR[tipo]; let par; if (D) { v.set(D[0],0,D[1]).applyMatrix4(M); par = {x:v.x, y:v.y+D[2], z:v.z, r:g-Math.PI/2}; } for (const [x,z,r] of pontos) { v.set(x,0,z).applyMatrix4(M); this.l.push({x:v.x, y:v.y, z:v.z, r:g+r, tag, tipo, par}); } },
+  tirar(tag) { this.l = this.l.filter(a => a.tag !== tag); this.camas = this.camas.filter(a => a.tag !== tag); },
   /* ocupado por alguém (morador, freguês ou outro jogador)? */
   livre: a => ![...(Interior.a ? Interior.a.gente : Jogo.gente || []), ...Object.values(Rede.pessoas)].some(q => Math.hypot(q.x-a.x, q.z-a.z) < .55),
-  perto(r = 1.35) { const p = Jogo.p; let m = null, d = r; for (const a of this.l) { const k = Math.hypot(a.x-p.x, a.z-p.z); if (k < d && Math.abs(a.y-(p.ch||0)) < 1 && this.livre(a)) { d = k; m = a; } } return m; },
+  perto(r = 1.35, tipo) { const p = Jogo.p; let m = null, d = r; for (const a of this.l) { if (tipo ? a.tipo !== tipo : a.tipo === 'porcelain_toilet') continue; const k = Math.hypot(a.x-p.x, a.z-p.z); if (k < d && Math.abs(a.y-(p.ch||0)) < 1 && this.livre(a)) { d = k; m = a; } } return m; },
   /* "Sentar no banco", "Descansar no sofá": vai até o lugar de verdade, em vez de sentar no ar */
-  vai() { if (Jogo.noVaso) return; const a = this.perto(2.6), p = Jogo.p; if (a) Jogo.assento = {...a, vx:p.x, vz:p.z}; },
+  vai(r = 3, tipo) { const a = this.perto(r, tipo), p = Jogo.p; if (a) Jogo.assento = {...a, vx:p.x, vz:p.z}; return !!a; },
+  /* dormir: deita no colchão, com a cabeça no travesseiro */
+  camas:[], deita() { const p = Jogo.p; let m = null, d = Interior.a ? 14 : 3.2; for (const c of this.camas) { const k = Math.hypot(c.x-p.x,c.z-p.z); if (k < d) { d = k; m = c; } }
+    /* sem cama por perto: serve um sofá ou um banco comprido, deitado ao longo dele */ if (!m) { const a = this.l.filter(a => a.par).map(a => [Math.hypot(a.x-p.x,a.z-p.z), a]).filter(a => a[0] < (Interior.a ? 8 : 2.6)).sort((a,b) => a[0]-b[0])[0]?.[1]; if (a) m = {...a.par, tag:a.tag}; }
+    if (m) Jogo.assento = {...m, deita:1, vx:p.x, vz:p.z}; return !!m; },
   botao() { const b = $('bSenta'), on = !!Jogo.assento, pode = on || !Jogo.dirigindo && !Jogo.deco && !Jogo.preso && !Jogo.fazendo && !Turno.t && !Compras.c && this.perto(); b.hidden = !pode; b.classList.toggle('on', on); },
   usa() { if (Jogo.assento) return this.levanta(); const a = this.perto(); if (!a || Jogo.preso || Jogo.fazendo || Jogo.dirigindo) return; const p = Jogo.p; Jogo.agacha = false; Jogo.assento = {...a, vx:p.x, vz:p.z}; Som.toca('caixa',.25,1.7); this.botao(); },
   /* levanta para o primeiro lado livre: frente, lados ou de onde você veio */
   levanta() { const a = Jogo.assento, p = Jogo.p; if (!a) return; Jogo.assento = null; const f = [Math.sin(a.r), Math.cos(a.r)], l = [[f[0]*.75,f[1]*.75],[f[1]*.85,-f[0]*.85],[-f[1]*.85,f[0]*.85],[f[1]*.8+f[0]*.5,-f[0]*.8+f[1]*.5],[-f[1]*.8+f[0]*.5,f[0]*.8+f[1]*.5]].map(([x,z]) => [a.x+x, a.z+z]); if (a.vx !== undefined) l.push([a.vx, a.vz]); let m = null, d = 9; for (const [x,z] of l) { const q = {x, z}; colidir(q, .36); const e = Math.hypot(q.x-x, q.z-z); if (e < d-.02) { d = e; m = q; } if (e < .05) break; } p.x = m.x; p.z = m.z; p.vs = 0; this.botao(); },
   /* enquanto está sentado: descansa e fica preso ao lugar até mexer o direcional */
-  quadro(dt, m) { const a = Jogo.assento, p = Jogo.p; if (m > .35) return this.levanta(); p.x = a.x; p.z = a.z; p.r = p.dir = a.r; p.v = p.vs = 0; p.ch = a.y > .3 ? a.y : chao(a.x,a.z); p.alt = 0; p.y = p.ch + ALT_SENTA; p.a = (Jogo.come||0) > performance.now() ? 'come' : 'senta'; p.it = null; p.dtv = dt; S.nec.energia = Math.min(Math.max(70,S.nec.energia), S.nec.energia+dt*.5); }
+  quadro(dt, m) { const a = Jogo.assento, p = Jogo.p; if (m > .35) return this.levanta(); p.x = a.x; p.z = a.z; p.r = p.dir = a.r; p.v = p.vs = 0; p.ch = a.y > .3 ? a.y : chao(a.x,a.z); p.alt = 0; p.y = p.ch + ALT_SENTA; p.a = a.deita ? 'dorme' : (Jogo.come||0) > performance.now() ? 'come' : 'senta'; p.it = null; p.dtv = dt; S.nec.energia = Math.min(Math.max(70,S.nec.energia), S.nec.energia+dt*.5); }
 };
 const ALT_SENTA = 0;
 /* todo móvel com lugar para sentar avisa a lista quando é desenhado (chamado depois que todos os móveis existem) */
-function ligarAssentos() { for (const k in LUGARES) { const f = MOVEL[k]; MOVEL[k] = (m, c) => { f(m, c); Assentos.por(m.pilha.at(-1), LUGARES[k], m.tag); }; } }
+/* [onde ficam os pés, altura do colchão]; a cabeceira é o lado +z do móvel */
+const CAMAS = {cama:[[-.45,-.86,.66]], camaHotel:[[-.5,-1.02,.67]]};
+function ligarAssentos() { for (const k in CAMAS) { const f = MOVEL[k]; if (!f) continue; MOVEL[k] = (m, c, q) => { f(m, c, q); const M = m.pilha.at(-1), e = M.elements, g = Math.atan2(e[8], e[0]); for (const [x,z,y] of CAMAS[k]) { const v = V3(x,0,z).applyMatrix4(M); Assentos.camas.push({x:v.x, y:v.y+y, z:v.z, r:g+Math.PI, tag:m.tag}); } }; } for (const k in LUGARES) { const f = MOVEL[k]; MOVEL[k] = (m, c) => { f(m, c); Assentos.por(m.pilha.at(-1), LUGARES[k], m.tag, k); }; } }
