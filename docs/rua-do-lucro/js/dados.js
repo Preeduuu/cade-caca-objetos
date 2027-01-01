@@ -61,7 +61,7 @@ const OBRA_K = Object.fromEntries(OBRAS.map((o, i) => [o.k, i]).filter(a => a[0]
 const BASE_EST = [...Array(10)].map((_, e) => 1.3 * Math.pow(2.55, e));
 
 /* ---------- PESSOAS (arquivos da pasta gente) ---------- */
-const CIVIS = ['Male_Adult_06','Female_Adult_08','Male_Adult_04','Female_Party_02','Male_Adult_12','Female_Adult_03','Male_Adult_17','Female_Adult_01','Male_Adult_10','Female_Adult_12','Male_Adult_16','Female_Adult_17','Male_Adult_08','Female_Adult_05','Male_Adult_01','Female_Adult_09','Male_Adult_09','Female_Adult_13','Male_Adult_07'];
+const CIVIS = ['Male_Adult_06','Female_Adult_08','Male_Adult_04','Female_Party_02','Male_Adult_12','Female_Adult_03','Male_Adult_17','Female_Adult_01','Male_Adult_10','Female_Adult_12','Male_Adult_16','Female_Adult_17','Male_Adult_08','Female_Adult_05','Male_Adult_01','Female_Adult_09','Male_Adult_09','Female_Adult_13','Male_Adult_07','Female_Adult_07','Male_Adult_13','Female_Adult_11','Female_Adult_15','Male_Adult_20'];
 const UNIFORMES = ['Construction_Male_03','Construction_Female_01','Chef_Female_01','Medical_Female_02','Medical_Male_04','Security_Male_01','Sports_Male_04','Sports_Female_02','Delivery_Male_01','Gardener_Male_01','Business_Female_02'];
 const lookCriado = () => { const c = Corpo.sorteia(), m = Corpo.le(c).sexo > 0, l = CIVIS.filter(p => /Female/.test(p) !== m); return {...lookNovo(), p:l[sorteio(l.length)], c}; }; /* o jogador nasce com um corpo criado; bots usam pessoas prontas */
 const lookNovo = () => ({p:CIVIS[sorteio(CIVIS.length)], ct:null, cp:null, cs:null, ac:0});
@@ -83,7 +83,7 @@ const FUNC = [];
 NOMES_FUNC.forEach((l, r) => l.split(',').forEach(n => { const g = semente(n), tr = Object.keys(TRACOS);
   let t = tr[Math.floor(g() * tr.length)]; if (r >= 3 && (t === 'preguica' || t === 'bagunca' || t === 'normal')) t = 'lider';
   FUNC.push({id:FUNC.length, n, r, t, m:+(RAR[r].m[0] + (RAR[r].m[1] - RAR[r].m[0]) * g()).toFixed(2),
-    look:{p: r === 0 ? CIVIS[Math.floor(g()*CIVIS.length)] : r === 6 ? 'Female_Adult_12' : (r >= 4 ? ['Business_Male_01','Business_Female_01','Pilot_Male_03','Pilot_Female_02','Business_Male_05','Fire_Male_06'] : UNIFORMES)[Math.floor(g()*(r >= 4 ? 6 : UNIFORMES.length))], ac: r === 5 ? 3 : r === 6 ? 1 : 0}}); }));
+    look:{p: r === 0 ? CIVIS[Math.floor(g()*19)] /* os 19 primeiros: a cara de cada funcionário não muda quando entra gente nova */ : r === 6 ? 'Female_Adult_12' : (r >= 4 ? ['Business_Male_01','Business_Female_01','Pilot_Male_03','Pilot_Female_02','Business_Male_05','Fire_Male_06'] : UNIFORMES)[Math.floor(g()*(r >= 4 ? 6 : UNIFORMES.length))], ac: r === 5 ? 3 : r === 6 ? 1 : 0}}); }));
 
 /* ---------- ROUPAS ---------- */
 const ACC = ['', 'Óculos aviador', 'Chapéu', 'Coroa de ouro', 'Capacete', 'Fone de DJ'];
@@ -96,7 +96,11 @@ const ROUPAS = []; /* itens da loja: [id, nome, preço, mudança no visual] */
 
 const CARROS = [
   {n:'Scooter', f:'modern_commuter_scooter', v:15, tq:25, pr:1200, moto:1}, {n:'Hatch 1.0', f:'hatchback_car', v:18, tq:50, pr:6000}, {n:'Táxi antigo', f:'vintage_yellow_taxi', v:19, tq:60, pr:22000}, {n:'Furgão de entregas', f:'compact_cargo_van', v:19, tq:80, pr:70000, carga:2},
-  {n:'Jipe 4x4', f:'off_road_4x4_vehicle', v:23, tq:90, pr:400000}, {n:'Moto café racer', f:'cafe_racer_motorcycle', v:32, tq:40, pr:2.5e6, moto:1}, {n:'SUV', f:'blue_suv', v:27, tq:90, pr:1.5e7}, {n:'Picape elétrica', f:'electric_pickup_truck', v:31, tq:140, pr:2e8, carga:2}, {n:'Sedã executivo', f:'black_sedan_car', v:37, tq:110, pr:4e9}, {n:'Sedã de ouro', f:'black_sedan_car', v:44, tq:200, pr:2e11, cor:'#ffb21a'}];
+  {n:'Jipe 4x4', f:'off_road_4x4_vehicle', v:23, tq:90, pr:400000}, {n:'Moto café racer', f:'cafe_racer_motorcycle', v:32, tq:40, pr:2.5e6, moto:1}, {n:'SUV', f:'blue_suv', v:27, tq:90, pr:1.5e7}, {n:'Picape elétrica', f:'electric_pickup_truck', v:31, tq:140, pr:2e8, carga:2}, {n:'Sedã executivo', f:'black_sedan_car', v:37, tq:110, pr:4e9}, {n:'Sedã de ouro', f:'black_sedan_car', v:44, tq:200, pr:2e11, cor:'#ffb21a'},
+  /* novos sempre no fim: o número de cada um fica guardado no save. e = tamanho, alt = altura do banco (motos) */
+  {n:'Tuk-tuk', f:'auto_rickshaw', v:13, tq:30, pr:3500, ab:[.42,.18]}, {n:'Moto custom', f:'cruiser_motorcycle', v:28, tq:45, pr:9e5, moto:1, alt:.66}, {n:'Ambulância', f:'box_ambulance_truck', v:24, tq:120, pr:1.5e6, carga:2}, {n:'Viatura antiga', f:'police_patrol_car', v:30, tq:90, pr:6e6},
+  {n:'Caminhão monstro', f:'monster_truck', v:27, tq:160, pr:6e7}, {n:'Esportivo', f:'sports_sedan', v:36, tq:90, pr:9e8}, {n:'Carro de arrancada', f:'racing_car', v:41, tq:70, pr:3e10}, {n:'Fórmula da ilha', f:'futuristic_race_car', v:50, tq:110, pr:1.5e12}];
+const PINTURA = [null,'#d8392f','#2f6fd0','#f0c020','#2f9e58','#f4f5f6','#2a2d33','#e26ab0','#7a4bd6','#ff7a1f'];
 const CASAS = [{n:'Banco da praça', pr:0, r:4, t:'Dorme mal: energia até 45'}, {n:'Quitinete', pr:600, r:8, t:'Energia até 80'}, {n:'Apartamento', pr:25000, r:14, t:'Energia cheia, +3% de renda'}, {n:'Casa com piscina', pr:9e5, r:20, t:'+8% de renda'}, {n:'Mansão', pr:8e7, r:30, t:'+15% de renda'}, {n:'Cobertura na Orla', pr:2e10, r:50, t:'+25% de renda'}];
 const CASA_BON = [0, 0, .03, .08, .15, .25], CASA_MAX = [45, 80, 100, 100, 100, 100];
 

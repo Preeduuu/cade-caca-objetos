@@ -26,7 +26,7 @@ const gastoEstoque = () => { let g = .2; for (const i of S.slots.flat()) g *= FU
 const custoEstoque = () => Math.max(8, producao(S, true).liq * 45 * (100-S.estoque)/100) * (evento()?.est || 1);
 function ganhar(v, onde) { S.din += v; soma('ganho', v); if (onde) flutua('+' + grana(v), onde, 'g'); }
 function pagar(v) { if (S.din < v) { aviso('Faltam ' + grana(v - S.din), 'ruim'); Som.erro(); return false; } S.din -= v; return true; }
-function soma(k, n = 1) { S.st[k] = (S.st[k] || 0) + n; Eu.conta(k, n); Festa.conta(k, n); const d = S.dia; if (d) for (const q of d.q) if (q.k === k && !q.ok) { q.n += n; if (q.n >= q.meta) { q.n = q.meta; q.ok = 1; const pr = premioDia(); S.din += pr; S.fichas += 2; aviso(`Missão do dia feita: ${grana(pr)} e 2 fichas`, 'bom'); Som.festa(2); } } }
+function soma(k, n = 1) { S.st[k] = (S.st[k] || 0) + n; Eu.conta(k, n); Festa.conta(k, n); Vivo.conta(k, n); const d = S.dia; if (d) for (const q of d.q) if (q.k === k && !q.ok) { q.n += n; if (q.n >= q.meta) { q.n = q.meta; q.ok = 1; const pr = premioDia(); S.din += pr; S.fichas += 2; aviso(`Missão do dia feita: ${grana(pr)} e 2 fichas`, 'bom'); Som.festa(2); } } }
 const premioDia = () => Math.max(120, producao(S, true).liq * 240);
 function missoesDoDia() { const hoje = new Date().toLocaleDateString('sv'); if (S.dia?.d === hoje) return; const l = DIARIAS.filter(q => S.tipo || q[0] === 'bicos' || q[0] === 'vip').sort(() => Math.random()-.5).slice(0,3); S.dia = {d:hoje, q:l.map(q => { const meta = q[2][Math.min(2, Math.floor(Math.random()*2)+(S.estrelas>1?1:0))]; return {k:q[0], t:q[1].replace('{}', meta), meta, n:0}; })}; }
 

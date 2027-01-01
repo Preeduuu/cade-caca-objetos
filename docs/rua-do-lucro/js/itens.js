@@ -53,7 +53,7 @@ const DECO = [
   {n:'Máquina de lavar', o:'washing_machine', e:1.15, pr:600, t:[.7,.7], uso:'lavar', casa:1}, {n:'Kit de halteres', k:'halteres', pr:700, t:[3,.8], uso:'peso', casa:1}, {n:'Telescópio', o:'brass_refracting_telescope', pr:4500, t:[.8,1.2], uso:'telescopio', casa:1}, {n:'Cavalete de pintura', o:'wooden_easel', pr:380, t:[.6,.8], uso:'pintura', casa:1}, {n:'Globo', o:'floor_standing_globe', pr:900, t:[.5,.5], casa:1}, {n:'Urso gigante', o:'brown_teddy_bear', e:3, pr:350, t:[.8,.7], casa:1}, {n:'Bicicleta', o:'roadster_bicycle', pr:650, t:[.6,1.7], casa:1}, {n:'Piscina de dentro', k:'piscina', pr:18000, t:[3.7,2.7], uso:'banho', casa:1}, {n:'Cofre de casa', k:'cofre', pr:5000, t:[1.7,1.4], uso:'cofre', casa:1}, {n:'Coluna grega', o:'greek_marble_column', e:.65, pr:8000, t:[.7,.7], casa:1}];
 /* usos dos móveis mais antigos quando estão dentro de casa */
 for (const [n,u] of [['Geladeira','geladeira'],['Armário','armario'],['Piano de cauda','piano'],['Fliperama','fliperama'],['Mesa com cadeiras','mesa'],['Mesa de escritório','pc'],['Cachorro caramelo','cao'],['Cão de guarda','cao'],['Estante de TVs','tv'],['Banco de praça','sofa']]) DECO.find(d => d.n === n).uso = u;
-const bonusDeco = st => 1 + .01*Math.min(20, new Set((st.deco||[]).map(d => d[0])).size);
+const bonusDeco = st => 1 + (st.vida?.dipl?.includes('arquitetura') ? .02 : .01)*Math.min(20, new Set((st.deco||[]).map(d => d[0])).size);
 MOVEL.tapete = m => { m.cx(0,.005,0,4,.02,2.6,'#7d1f2b'); m.cx(0,.012,0,3.6,.02,2.2,'#e2c48a'); m.cx(0,.019,0,3.4,.02,2,'#8f2a35'); m.cx(0,.026,0,1.6,.02,1,'#1f3a5f'); m.cx(0,.033,0,.8,.02,.5,'#e2c48a'); };
 /* onde fica a estação e: posição normal ou a que o dono escolheu */
 const posE = (st, e) => st.ps?.[e] || [...POS_EST(e), 0];

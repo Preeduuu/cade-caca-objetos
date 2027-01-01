@@ -35,8 +35,8 @@ const Gente = {
   amizade(q) { return q.mor ? Vida.rel(q.mor).a : this.quem(q).a; },
   muda(q, d) { const o = q.mor ? Vida.rel(q.mor) : this.quem(q); o.a = lim(o.a+d, 0, 100); return o.a; },
   /* está parada por sua causa (conversando ou brigando)? Quem move as pessoas pergunta aqui antes */
-  presa: q => q.briga || Conversa.q === q,
-  todos: () => Interior.a ? Interior.a.gente : Jogo.gente || []
+  presa: q => q.briga || q.zb || Conversa.q === q,
+  todos: () => (Interior.a ? Interior.a.gente : Jogo.gente || []).filter(q => !q.crianca)
 };
 
 /* ---------- a conversa ---------- */

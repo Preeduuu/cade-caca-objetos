@@ -118,7 +118,7 @@ const MOVEL = {
   cofre(m,c){ m.obj('combination_safe',-.5,0,0,Math.PI,2.9); m.obj('wooden_pallet',1.35,0,0,0,.9); for(let i=0;i<18;i++)m.obj('stack_of_cash_banknotes',.98+(i%3)*.36,.17+Math.floor(i/6)*.11,(i%6>2?.22:-.2),0,1.9); },
 };
 
-const criarCarro = (f, cor) => Obj.novo(f, cor);
+const criarCarro = (f, cor, e = 1) => Obj.novo(f, cor, e);
 
 /* ---------- árvores ---------- */
 /* tipo 1: rua e praia (coqueiro misturado com árvore florida); tipo 0: parque (só árvore de copa) */

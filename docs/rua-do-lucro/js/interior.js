@@ -34,7 +34,7 @@ function criarPortas() {
   [-100,-82,-46,46,84,102,136].forEach((x,i) => porta('predio', 'Prédio ' + ['Babaçu','Buriti','Juçara','Cupuaçu','Murici','Bacuri','Carnaúba'][i], x, 55.4, 0, {ics:'casa', predio:'ap'+i}));
   CASAS_RUA.forEach((_, i) => porta('casaRua', 'Casa ' + (i*2+11), -186, zCasa(i), Math.PI/2, {ics:'casa', predio:'cs'+i}));
   porta('igreja', 'Igreja de São Pedro', -181.6, 20, Math.PI/2, {ics:'sino'}); porta('museu', 'Museu da Cidade', -185.4, 46, Math.PI/2, {ics:'trofeu'});
-  porta('delegacia', 'Delegacia', 44, -310.4, 0, {ics:'maleta'}); porta('porto', 'Galpão do Porto', 193.6, -52, -Math.PI/2, {ics:'caixa'}); porta('farol', 'Farol da Barra', 150, 100.6, 0, {ics:'olho'});
+  porta('delegacia', 'Delegacia', 44, -310.4, 0, {ics:'maleta'}); porta('cripta', 'Cripta do Conde', SOMB.x, SOMB.z+1.4, 0, {ics:'porta'}); porta('laboratorio', 'Laboratório abandonado', LABX.x, LABX.z+4.4, 0, {ics:'raio'}); porta('porto', 'Galpão do Porto', 193.6, -52, -Math.PI/2, {ics:'caixa'}); porta('farol', 'Farol da Barra', 150, 100.6, 0, {ics:'olho'});
 }
 /* em qual porta fica a casa de cada nível (0 = sem casa) */
 const MINHA_PORTA = [null, 'aurora', 'aurora', 'cs2', 'cs5', 'mirante'];
