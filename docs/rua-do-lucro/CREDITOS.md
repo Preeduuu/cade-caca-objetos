@@ -27,7 +27,7 @@ Adrienne, Ashley May, Daisy, Short Daisy, Hazel, Inverted Curly Bob, Micky Afro,
 Andar, sentar, conversar e mexer no celular: Microsoft Rocketbox (MIT). Soco, academia, nado, banho, danças, gestos e demais poses: feitas para este jogo.
 
 ## Filmes da TV e do cinema (CC-BY)
-Curtas abertos da **Blender Foundation / Blender Studio** (https://studio.blender.org), licença Creative Commons Atribuição: The Daily Dweebs (2017), Coffee Run (2020), Glass Half (2015), Wing It! (2023), Spring (2019) e Big Buck Bunny (2008, (c) Blender Foundation, www.bigbuckbunny.org). Mudança feita: reduzidos para 640 pontos de largura para abrir rápido no celular. Os títulos em português são deste jogo.
+Curtas abertos da **Blender Foundation / Blender Studio** (https://studio.blender.org), licença Creative Commons Atribuição: The Daily Dweebs (2017), Coffee Run (2020), Glass Half (2015), Wing It! (2023), Spring (2019), Sprite Fright (2021), Sintel (2010, (c) Blender Foundation, www.sintel.org) e Big Buck Bunny (2008, (c) Blender Foundation, www.bigbuckbunny.org). Mudança feita: reduzidos para 640 pontos de largura para abrir rápido no celular. Os títulos em português são deste jogo.
 
 ## Parque, viagens, mar e planetas
 Animais, monstros, naves, castelo, pirâmide, barcos, aviões e objetos de viagem: Mint e Poly Haven, pelos acervos ChrisWu132/real-3d-models e mintdotgg/free-low-poly-models (CC0).

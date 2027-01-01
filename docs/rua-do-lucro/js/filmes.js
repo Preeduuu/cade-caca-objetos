@@ -6,7 +6,9 @@ const FILMES = [
   {id:'galeria', n:'Meio Copo', o:'Glass Half', a:2015, s:193, d:'Dois críticos discordam de tudo no museu'},
   {id:'foguete', n:'Vai Assim Mesmo', o:'Wing It!', a:2023, s:237, d:'Um gato, um cachorro e um foguete montado às pressas'},
   {id:'primavera', n:'Primavera', o:'Spring', a:2019, s:464, d:'Uma pastora e seu cão acordam a estação', cine:1},
-  {id:'coelho', n:'O Coelhão', o:'Big Buck Bunny', a:2008, s:596, d:'Um coelho gigante e gentil perde a paciência', cine:1}];
+  {id:'coelho', n:'O Coelhão', o:'Big Buck Bunny', a:2008, s:596, d:'Um coelho gigante e gentil perde a paciência', cine:1},
+  {id:'duendes', n:'Duendes do Bosque', o:'Sprite Fright', a:2021, s:629, d:'Adolescentes acampam onde não deviam. Comédia de susto, 12 anos', cine:1},
+  {id:'sintel', n:'Sintel', o:'Sintel', a:2010, s:888, d:'Uma garota atravessa o mundo atrás do seu dragão. 12 anos', cine:1}];
 const ALUGUEL = 6;
 const Filmes = { v:null, tx:null, q:null, f:null,
   el() { if (this.v) return this.v; const v = this.v = document.createElement('video'); v.playsInline = true; v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); v.preload = 'auto'; v.style.cssText = 'position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0'; document.body.append(v); v.addEventListener('loadedmetadata', () => this.encaixa()); v.addEventListener('ended', () => this.acabou()); v.addEventListener('error', () => { if (!this.f) return; aviso('O filme não carregou. Veja a internet e tente de novo', 'ruim'); this.para(); }); return v; },
