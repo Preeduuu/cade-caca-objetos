@@ -144,3 +144,5 @@ h1,h2,h3,p{margin:0}h2,h3{font-family:Lilita,Rubik,sans-serif;font-weight:400;le
 .nego{display:flex;gap:10px;align-items:stretch}.nego .visor{flex:1}.pacN{flex:1.3;align-self:center}.faixaN{display:flex;gap:8px;align-items:center;margin-top:8px}.faixaN input{flex:1;height:34px;accent-color:var(--ac)}.faixaN button{min-width:44px;min-height:40px;margin:0;font-size:20px}.faixaN b{min-width:96px;text-align:right;font-size:18px}
 .meds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px}.med small{font-weight:700}
 .of button.forte,.linhaT button.forte{color:#fff}.grade svg{width:58px;height:58px}
+
+.contaT input:not([type=checkbox]){width:100%;min-height:44px;font-size:17px;padding:8px 12px;margin:5px 0;border:2px solid #1a151233;border-radius:10px;background:#fff;color:#1a1512}.contaT label{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0}.contaT #cE{font-size:14px;min-height:20px;margin:6px 0}.contaT #cE.mal{color:#c21f27;font-weight:700}

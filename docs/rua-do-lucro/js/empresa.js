@@ -48,7 +48,7 @@ const Empresa = {
   forro(m, t, c, nomes) { const chapa = (x,z,a,d,y,k,mat) => m._põe(new T.PlaneGeometry(a,d).rotateX(Math.PI/2),mat,k,new T.Matrix4().makeTranslation(x,y,z)); chapa(0,-4.7,42,28.6,4.12,'#ece8de','teto'); for (const x of [-12,-4,4,12]) m.cx(x,3.92,-4.7,.24,.2,28.6,'#d6d0c4','teto'); for (const z of [-11.4,-2.6]) m.cx(0,3.92,z,42,.2,.24,'#d0c9bb','teto'); for (const x of [-16,-8,0,8,16]) for (const z of [-15.4,-7,2,7.4]) { chapa(x,z,2.6,.6,4.1,'#cfc8ba','teto'); chapa(x,z,2.4,.42,4.09,'#fffaf0','brilho'); } for (const [n,x,z] of nomes) this.setor(m,n,x,2.95,z,c);
     this.faixas(m,t,c); if (['restaurante','hotel','roupas','corretora'].includes(t)) for (const x of [-18.8,-15.6,-8.2,8.2,15.6,18.8]) { m.cx(x,3.1,7.4,.02,1,.02,'#2a2622'); m.f('cone',x,2.95,7.4,.52,.34,.52,c,'pintura'); m.f('esf',x,2.8,7.4,.2,.18,.2,'#fff0c8','brilho'); } },
   /* objetos da decoração */
-  decora(b, t, c, col) { for (const [n,x,z,g = 0,e = 1] of DECOR_EMP[t]||[]) { if (n[0] === '@') { const k = n.slice(1), a = TAM[k]||[1.4,1]; b.em(x,.1,z,g === 2 ? 0 : g*Math.PI/2+Math.PI); MOVEL[k](b,k === 'sofa' ? c : c); b.sai(); const l = Math.abs(g) === 1; col(x,z,(l ? a[1] : a[0])*.92,(l ? a[0] : a[1])*.92,1.5); }
+  decora(b, t, c, col, ocupa) { for (const [n,x,z,g = 0,e = 1] of DECOR_EMP[t]||[]) { /* o que o dono arrumou tem prioridade */ if (ocupa.some(([a,d,r]) => Math.abs(a-x) < r+1 && Math.abs(d-z) < r+.8)) continue; if (n[0] === '@') { const k = n.slice(1), a = TAM[k]||[1.4,1]; b.em(x,.1,z,g === 2 ? 0 : g*Math.PI/2+Math.PI); MOVEL[k](b,k === 'sofa' ? c : c); b.sai(); const l = Math.abs(g) === 1; col(x,z,(l ? a[1] : a[0])*.92,(l ? a[0] : a[1])*.92,1.5); }
       else if (n === '$carrinhos') { for (let i=0;i<4;i++) Compras.carro(b,x-i*.55,z); col(x-.8,z,2.6,1,1); }
       else if (n === '$espelho') { b.cx(x,.5,z,.05,2.6,3.9,'#cfe0e8','espelho'); for (const q of [-1.98,1.98]) b.cx(x,.45,z+q,.09,2.7,.08,'#3a3f45','metal'); }
       else if (n === '$neon') { [['#ff5a9e',0,2.4],['#4ad6ff',.5,1.7],['#ffd24a',-.6,1.1]].forEach(([k,d,w],i) => b.cx(x,1.6+i*.55,z+d,.05,.14,w,k,'brilho')); }
@@ -98,6 +98,7 @@ const Dono = {
   usos(add) { const p = (x,z) => noLote(S.lote,x,z); add(...p(0,7.3), 2.2, 'Comprar na minha empresa', () => this.abre(), TIPOS[S.tipo].ics); for (let e=0;e<10;e++) if (S.b[OBRA_EST[e]]) { const k = TIPOS[S.tipo].est[e][1], u = this.USO[k], xy = p(...pontoE(S,e,0,1.1)); if (u) add(...xy, 1.5, u[0], u[2], u[1], -.5); else if (this.PEGA.has(k) && this.itens(S.tipo).length) add(...xy, 1.5, `Pegar algo: ${TIPOS[S.tipo].est[e][0]}`, () => this.abre(), 'cesta', -.5); } }
 };
 Object.assign(Acao, {
+  constroi(i) { constroi(+i); UI.refaz(); }, recolhe() { const v = S.caixa; if (v < 1) return; S.caixa = 0; ganhar(v); Som.caixa(); UI.refaz(); },
   donoPega(k) { const v = Dono.preco(k); if (S.din < v || !Mochila.por(k)) return; S.din -= v; S.mao ??= k; Som.caixa(); UI.refaz(); },
   donoUsa() { const t = TIPOS[S.tipo]; if (!pagar(Math.round(t.preco*CUSTO_DONO))) return; sacia(t.da); if (t.da.fome) soma('comeu'); if (t.buff && BUFFS[t.buff]) { S.buff[t.buff] = Date.now()+BUFFS[t.buff].s*1000; aviso(BUFFS[t.buff].n, 'bom'); } Som.moeda(); UI.refaz(); },
   donoRoupa() { UI.loja('roupas', {...Rede.empresas()[S.lote], eu:true}); }, donoCarro() { UI.loja('concessionaria', {...Rede.empresas()[S.lote], eu:true}); }

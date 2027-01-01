@@ -46,12 +46,12 @@ const BUFFS = {propaganda:{n:'Propaganda: +25% de clientes',s:300}, saude:{n:'Pl
 /* ---------- OBRA: 30 botões de chão que o jogador pisa para construir ---------- */
 /* e = número da estação; p = posição [x,z] do botão no lote */
 const OBRAS = [
-  {n:'Piso e balcão', p:[0,14]}, {e:0}, {e:1}, {n:'Sala da Roleta de Contratação', p:[-15,-13.5], k:'roleta'}, {n:'Paredes', p:[-6,11], k:'parede'},
+  {n:'Piso e balcão', p:[0,14]}, {e:0}, {e:1}, {n:'Sala da Roleta de Contratação', p:[-15,-13.5], k:'roleta'}, {n:'Paredes', p:[-3.5,12.8], k:'parede'},
   {e:2}, {n:'Letreiro iluminado', p:[8,17], k:'letreiro', d:'+10% de produção', m:1.1}, {n:'Estacionamento', p:[-14,17], k:'vagas', d:'+10% de produção', m:1.1}, {e:3}, {n:'Copa dos funcionários', p:[0,-13.5], k:'copa', d:'Equipe descansa menos'},
-  {n:'Telhado', p:[6,11], k:'teto', d:'+10% de produção', m:1.1}, {e:4}, {n:'Depósito grande', p:[14,14], k:'estoque', d:'Estoque dura o dobro'}, {n:'Escritório do gerente bot', p:[15,-13.5], k:'gerente', d:'Coleta o caixa e repõe estoque sozinho'}, {n:'Jardim da entrada', p:[16,18], k:'jardim', d:'+10% de produção', m:1.1},
-  {e:5}, {n:'Segundo andar', p:[-10,9], k:'andar2', d:'+20% de produção', m:1.2}, {n:'Segurança do trabalho (EPI)', p:[-19,9], k:'epi', d:'Passa na fiscalização e segura sabotagem'}, {e:6}, {n:'Outdoor', p:[-17,20], k:'outdoor', d:'+15% de produção', m:1.15},
-  {n:'Energia solar', p:[19,9], k:'solar', d:'+10% de produção', m:1.1}, {e:7}, {n:'Fachada de vidro', p:[0,17], k:'fachada', d:'+20% de produção', m:1.2}, {n:'Terceiro andar', p:[10,9], k:'andar3', d:'+20% de produção', m:1.2}, {e:8},
-  {n:'Fonte luminosa', p:[-8,20], k:'fonte', d:'+15% de produção', m:1.15}, {n:'Heliponto', p:[19,-4], k:'heli', d:'+20% de produção', m:1.2}, {e:9}, {n:'Estátua do dono', p:[4,20], k:'estatua', d:'+25% de produção', m:1.25}, {n:'Torre da sede', p:[-19,-4], k:'torre', d:'Libera abrir filial', m:1.5},
+  {n:'Telhado', p:[3.5,12.8], k:'teto', d:'+10% de produção', m:1.1}, {e:4}, {n:'Depósito grande', p:[14,14], k:'estoque', d:'Estoque dura o dobro'}, {n:'Escritório do gerente bot', p:[15,-13.5], k:'gerente', d:'Coleta o caixa e repõe estoque sozinho'}, {n:'Jardim da entrada', p:[16,18], k:'jardim', d:'+10% de produção', m:1.1},
+  {e:5}, {n:'Segundo andar', p:[-12,-1.2], k:'andar2', d:'+20% de produção', m:1.2}, {n:'Segurança do trabalho (EPI)', p:[-4,-1.2], k:'epi', d:'Passa na fiscalização e segura sabotagem'}, {e:6}, {n:'Outdoor', p:[-17,20], k:'outdoor', d:'+15% de produção', m:1.15},
+  {n:'Energia solar', p:[12,-1.2], k:'solar', d:'+10% de produção', m:1.1}, {e:7}, {n:'Fachada de vidro', p:[0,17], k:'fachada', d:'+20% de produção', m:1.2}, {n:'Terceiro andar', p:[4,-1.2], k:'andar3', d:'+20% de produção', m:1.2}, {e:8},
+  {n:'Fonte luminosa', p:[-8,20], k:'fonte', d:'+15% de produção', m:1.15}, {n:'Heliponto', p:[12,-9.6], k:'heli', d:'+20% de produção', m:1.2}, {e:9}, {n:'Estátua do dono', p:[4,20], k:'estatua', d:'+25% de produção', m:1.25}, {n:'Torre da sede', p:[-12,-9.6], k:'torre', d:'Libera abrir filial', m:1.5},
 ];
 const ESCADA = 4.5; /* cada filial custa 4,5x mais e rende 3x mais */
 const POS_EST = i => [[-16,-8,0,8,16][i % 5], i < 5 ? 2 : -7];
