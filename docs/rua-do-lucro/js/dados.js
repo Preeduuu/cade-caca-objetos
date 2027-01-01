@@ -127,7 +127,7 @@ const HIST = [
   {f:'Meio', t:'Compre seu primeiro carro', ok:S => S.carros.length > 0, pr:500, onde:'concessionaria'},
   {f:'Meio', t:'Tenha o Escritório do gerente bot', ok:S => S.b[13] > 0, pr:4000, fi:3, onde:'lote'},
   {f:'Meio', t:'Compre ações na Corretora', ok:FEZ('ordens',1), pr:5000, onde:'corretora'},
-  {f:'Meio', t:'Entre em uma facção e domine um bairro', ok:FEZ('bairros',1), pr:10000, fi:3, onde:'centro'},
+  {f:'Meio', t:'Entre em uma gangue e domine um bairro', ok:FEZ('bairros',1), pr:10000, fi:3, onde:'centro'},
   {f:'Meio', t:'Tenha um funcionário Lendário', ok:S => Object.keys(S.crew).some(i => FUNC[i].r >= 4), pr:50000, fi:5},
   {f:'Meio', t:'Termine as 30 obras da empresa', ok:S => S.b.every(x => x), pr:1e6, fi:10, onde:'lote'},
   {f:'Fim', t:'Abra sua primeira filial', ok:S => S.estrelas >= 1, pr:5000, fi:10, onde:'lote'},
@@ -135,4 +135,4 @@ const HIST = [
   {f:'Fim', t:'Colecione 80 funcionários diferentes', ok:S => Object.keys(S.crew).length >= 80, pr:1e8, fi:30},
   {f:'Fim', t:'Chegue a 10 filiais e vire o Magnata da Rua', ok:S => S.estrelas >= 10, pr:1e12, fi:100},
 ];
-const DIARIAS = [['bicos','Faça {} turnos',[3,5,8]],['giros','Contrate {} vezes na roleta',[5,10,20]],['obras','Compre {} obras ou melhorias',[8,15,30]],['cargas','Traga {} cargas do Porto',[1,2,3]],['vip','Compre {} serviços de outras empresas',[3,5,8]],['compras','Faça {} compras no supermercado',[1,2,3]],['conversas','Converse {} vezes com moradores',[4,6,10]],['corres','Faça {} corres de facção',[1,2,3]],['ordens','Faça {} operações na bolsa',[2,4,6]]];
+const DIARIAS = [['bicos','Faça {} turnos',[3,5,8]],['giros','Contrate {} vezes na roleta',[5,10,20]],['obras','Compre {} obras ou melhorias',[8,15,30]],['cargas','Traga {} cargas do Porto',[1,2,3]],['vip','Compre {} serviços de outras empresas',[3,5,8]],['compras','Faça {} compras no supermercado',[1,2,3]],['conversas','Converse {} vezes com moradores',[4,6,10]],['corres','Faça {} corres de gangue',[1,2,3]],['ordens','Faça {} operações na bolsa',[2,4,6]]];
