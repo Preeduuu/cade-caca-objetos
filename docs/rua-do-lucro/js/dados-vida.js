@@ -41,7 +41,7 @@ const CARREIRAS = {
   estudio:{c:['Testador','Artista','Programador','Diretor de jogo'], est:'computacao', m:1.35}, usina:{c:['Ajudante','Eletricista','Técnico','Engenheiro'], est:'engenharia', est3:'tecnico', m:1.4}, corretora:{c:['Office boy','Atendente','Analista','Gestor de fundos'], est:'economia', m:1.4}, porto:{c:['Carregador','Conferente','Operador','Encarregado'], est:'tecnico'}};
 const CARGO_MULT = [1, 1.35, 2, 3], CARGO_TURNOS = [0, 3, 8, 16];
 
-/* ---------- ACONTECIMENTOS: um por aniversário ----------
+/* ---------- ACONTECIMENTOS: um por aniversário e outros durante o ano ----------
    i=[idade mínima, máxima]; se = condição; o = opções: [texto, resultado, efeitos, chance de dar certo, resultado ruim, efeitos ruins]
    efeitos: saude, feliz, intel, forma, apar, rep, fichas e din (din é multiplicado pelo tamanho do seu bolso) */
 const VIDA_EV = [

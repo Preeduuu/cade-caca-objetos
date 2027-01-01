@@ -32,7 +32,7 @@ function criarPortas() {
   const torre = [[-132,'aurora','Residencial Aurora','casa'],[-64,'faculdade','Faculdade Gonçalves Dias','livro'],[-22,'banco','Banco do Cais','cofre'],[24,'imobiliaria','Casa & Negócio Imóveis','casa'],[65,'mirante','Edifício Mirante','casa'],[119,'cinema','Cine Praia Grande','filme']];
   for (const [x,id,n,ics] of torre) porta(id, n, x, 56.6, 0, {ics, predio:id === 'aurora' || id === 'mirante' ? id : null, abre:id === 'banco' || id === 'imobiliaria' ? [7,21] : null});
   [-100,-82,-46,46,84,102,136].forEach((x,i) => porta('predio', 'Prédio ' + ['Babaçu','Buriti','Juçara','Cupuaçu','Murici','Bacuri','Carnaúba'][i], x, 55.4, 0, {ics:'casa', predio:'ap'+i}));
-  for (let i=0;i<7;i++) porta('casaRua', 'Casa ' + (i*2+11), -186.6, -140+i*20, Math.PI/2, {ics:'casa', predio:'cs'+i});
+  CASAS_RUA.forEach((_, i) => porta('casaRua', 'Casa ' + (i*2+11), -186, zCasa(i), Math.PI/2, {ics:'casa', predio:'cs'+i}));
   porta('igreja', 'Igreja de São Pedro', -181.6, 20, Math.PI/2, {ics:'sino'}); porta('museu', 'Museu da Cidade', -185.4, 46, Math.PI/2, {ics:'trofeu'});
   porta('porto', 'Galpão do Porto', 193.6, -52, -Math.PI/2, {ics:'caixa'}); porta('farol', 'Farol da Barra', 150, 100.6, 0, {ics:'olho'});
 }
@@ -85,11 +85,11 @@ const Interior = {a:null, ocupado:false,
     s.g = [s.m.fim(), s.t.fim(false), ...s.extras]; s.g.forEach(g => cena.add(g)); await prazo(Obj.montar(), 4000).catch(() => {}); const q = Jogo.p; q.x = s.cx; q.z = s.cz + s.d/2 - (s.d > 12 ? 3.4 : 2.4); q.r = q.dir = Math.PI; q.ch = q.alt = q.vs = 0; Jogo.yaw = 0; Jogo.pit = .22; Jogo.dr = 0; Jogo.gps = null; Obj.mover(q.x, q.z); $('sono').className = 'rapido'; this.ocupado = false; aviso(s.nome || p.n); if (s.chegou) s.chegou(); this.mostraVaga(); interagir(); },
   /* veio pelo app de Empregos: a seta aponta o balcão onde se pega o turno */
   mostraVaga() { const k = Jogo.vaga, s = this.a; if (!k || !s || s.id !== (k === 'pizzaria' ? 'restaurante' : k)) return; Jogo.vaga = null; const u = s.usos.find(u => typeof u.t === 'string' && u.t.startsWith('Trabalhar') && /pizzaria/.test(u.t) === (k === 'pizzaria')); if (u) Jogo.gps = {x:u.x, z:u.z, n:Vida.cargo(k).n, dentro:1}; },
-  desmonta() { const s = this.a; if (!s) return; if (Jogo.gps?.dentro) Jogo.gps = null; s.g?.forEach(g => { limpar(g); }); Obj.tirar('I'); Obj.montar(); for (let k = COLS.length-1; k >= 0; k--) if (COLS[k].g === 'I') COLS.splice(k,1); this.a = null; },
+  desmonta() { const s = this.a; if (!s) return; if (Jogo.gps?.dentro) Jogo.gps = null; s.g?.forEach(g => { limpar(g); }); Obj.tirar('I'); Obj.montar(); for (let k = COLS.length-1; k >= 0; k--) if (COLS[k].g === 'I') COLS.splice(k,1); COLS.suja = 1; this.a = null; },
   async sair(p) { const s = this.a; if (!s || this.ocupado) return; if (Compras.n() && !p) return Compras.barra(); Turno.larga(); this.ocupado = true; Som.toca('porta',.7); $('sono').className = 'on rapido'; await new Promise(r => setTimeout(r, 240)); const d = p || s.porta; this.desmonta(); const q = Jogo.p; q.x = d.x + Math.sin(d.r)*1.2; q.z = d.z + Math.cos(d.r)*1.2; q.r = q.dir = d.r; q.ch = undefined; q.alt = 0; q.vs = 0; q.a = ''; Jogo.yaw = d.r; Jogo.dr = 0; Obj.mover(q.x, q.z); if (Jogo.carroNovo) { Jogo.carroNovo = false; Acao.chamaCarro(); } $('sono').className = 'rapido'; this.ocupado = false; interagir(); },
   quadro(dt, lista) { const s = this.a; if (!s) return; for (const g of s.gente) { if (Gente.presa(g)) { g.dtv = dt; lista.push(g); continue; } if (g.pts && !g.manual) { if (g.esp > 0) { g.esp -= dt; g.v = 0; const q = g.pts[g.k]; g.a = q.a; if (q.r !== undefined) g.r = gira(g.r, q.r, dt*7); } else { let q = g.pts[g.k]; if (!g.indo) { g.k = (g.k+1) % g.pts.length; q = g.pts[g.k]; g.indo = 1; } if (this.anda(g, q.x, q.z, 1.25, dt)) { g.indo = 0; g.esp = q.t; } } } g.dtv = dt; lista.push(g); } for (const f of s.upd) f(dt); },
-  /* anda em linha reta; devolve true quando chegou */
-  anda(g, x, z, v, dt) { const dx = x-g.x, dz = z-g.z, d = Math.hypot(dx,dz), m = v*dt; g.a = g.carrega ? 'caixa' : ''; if (d <= m+.02) { g.x = x; g.z = z; g.v = 0; return true; } g.x += dx/d*m; g.z += dz/d*m; g.v = v; g.r = gira(g.r, Math.atan2(dx,dz), dt*9); return false; } };
+  /* vai até o ponto contornando os móveis; devolve true quando chegou */
+  anda(g, x, z, v, dt) { return Rota.anda(g, x, z, v, dt); } };
 
 /* ---------- o que cada objeto de casa faz ---------- */
 const usou = k => { const t = Jogo['u_'+k] || 0, n = performance.now(); if (n < t) { aviso('Espere um pouco para repetir isso'); return false; } Jogo['u_'+k] = n + 20000; return true; };
