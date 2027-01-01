@@ -1,5 +1,5 @@
 /* TEMPO.JS — chuva e seca, táxi, botão Viagens e a atualização automática do jogo. */
-const VERSAO_JOGO = '21';
+const VERSAO_JOGO = '22';
 /* ---------- CLIMA: o relógio decide, então chove igual para todo mundo. Janeiro a junho chove muito; de julho a dezembro o capim seca e os ipês dominam ---------- */
 const BLOCO = 420; /* segundos de cada trecho de tempo */
 const Clima = { f:0, g:null, som:null, uT:{value:0}, molhado:0,
