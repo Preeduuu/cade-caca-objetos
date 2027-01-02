@@ -8,6 +8,7 @@ const Relevo = { mats:{},
   /* altura do chão no ponto x,z (0,0 = meio do mapa) */
   conta(o, w, d, x, z) {
     let h = (ruido2(x/o.esc+7,z/o.esc+3)-.45)*o.amp*1.5+(ruido2(x/o.esc*2.7,z/o.esc*2.7)-.5)*o.amp*.5;
+    for (const [x0,x1,z0,z1] of o.chatos||[]) { const e = Math.max(x0-x,x-x1,z0-z,z-z1); h *= suave(0,8,e); }
     for (const [a,b,r,q] of o.morros||[]) { const k = Math.hypot(x-a,z-b)/r; if (k < 1) h += q*(1-k*k)**2; }
     for (const [a,b,r] of o.planos) h *= suave(r*.75, r*.75+7, Math.hypot(x-a,z-b));
     for (const [a,b,r] of o.crateras||[]) { const k = Math.hypot(x-a,z-b)/r; if (k < 1.8) h += (k < 1 ? (k*k-1)*r*.2 : 0)+Math.exp(-(((k-1.02)/.2)**2))*r*.085; }
@@ -30,5 +31,5 @@ const Relevo = { mats:{},
     /* duas escalas da mesma foto escondem a repetição; no barranco entra a textura de rocha */
     m.onBeforeCompile = q => { q.uniforms.tPedra = pedra; q.vertexShader = q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vChP;varying float vChN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvChP=position;vChN=normal.y;');
       q.fragmentShader = q.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tPedra;varying vec3 vChP;varying float vChN;').replace('#include <map_fragment>',`vec3 ch=texture2D(map,vMapUv).rgb*.55+texture2D(map,vMapUv*.17+.3).rgb*.45;float ba=1.-smoothstep(.66,.88,vChN);if(ba>0.)ch=mix(ch,(texture2D(tPedra,vChP.xy*.09).rgb+texture2D(tPedra,vChP.zy*.09).rgb)*.62,ba);diffuseColor.rgb*=ch*${n === 'grama' ? '1.5' : '1.45'};`); }; return m; })(); },
-  agua(c, brilha) { return this.mats['a'+c] ??= new T.MeshStandardMaterial({color:c, roughness:.08, metalness:.35, transparent:true, opacity:.86, emissive:brilha ? c : '#000000', emissiveIntensity:brilha ? .32 : 0}); }
+  agua(c, brilha) { return this.mats['a'+c] ??= new T.MeshStandardMaterial({color:c, roughness:.08, metalness:.35, transparent:true, opacity:.86, emissive:brilha ? c : '#000000', emissiveIntensity:brilha > 1 ? 1.1 : brilha ? .32 : 0}); }
 };

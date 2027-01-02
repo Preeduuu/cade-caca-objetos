@@ -14,7 +14,7 @@ const Planta = {
     const k = (q[2]+b[0])/2; add('Cama de casal',-X+(c === 2 ? 1.7 : 2.3),-Z+1.5); add('Armário',q[2]-(c === 2 ? 1 : 1.3),-Z+.42); add('Criado-mudo',-X+(c === 2 ? 3.1 : .7),-Z+.45); add('Fogão',k-.75,-Z+.6); add('Geladeira',k+1.45,-Z+.6);
     if (c === 2) { add('Mesa de jantar',.9,-1.7); add('Sofá',-3.4,1); add('Televisão',-3.4,3.7,4); add('Tapete',-3.4,2.4); add('Estante de livros',-6.1,1,2); add('Bambu no vaso',-6,4.8); return l; }
     add('Balcão de cozinha',k+2.85,-Z+.45); add('Mesa de jantar',k+.5,-Z+3.5); add('Banheira',X-.6,-Z+2.55,2); add('Sofá',-3.4,.4); add('Televisão',-3.4,3.6,4); add('Tapete',-3.4,2); add('Lareira',-X+.9,1.4,2); add('Estante de livros',-X+.6,4.6,2); add('Computador',X-2,Z-2.4,4); add('Bambu no vaso',-X+.6,Z-.7); add('Bambu no vaso',b[0]-.6,-Z+4.4);
-    if (c > 3) { add('Piano de cauda',-X+6,4.4,1); add('Piscina de dentro',X-5,3.4); } if (c > 4) { add('Telescópio',X-1.2,-Z+5); add('Poltrona',-X+5.4,-Z+3.6,6); } return l; },
+    if (c > 3) { add('Piano de cauda',-X+6,4.4,1); add('Fliperama',X-3,3.4); } if (c > 4) { add('Telescópio',X-1.2,-Z+5); add('Poltrona',-X+5.4,-Z+3.6,6); } return l; },
   padrao(c) { return this.moveis(c).map(([n,x,z,r=0]) => [acha(n),x,z,r]); },
   ocupa([i,x,z,r]) { const t = DECO[i]?.t || [0,0], a = r*Math.PI/4, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return [x,z,(t[0]*c+t[1]*s)/2,(t[0]*s+t[1]*c)/2]; },
   bate: (a, b, f = .05) => Math.abs(a[0]-b[0]) < a[2]+b[2]+f && Math.abs(a[1]-b[1]) < a[3]+b[3]+f,
@@ -24,6 +24,8 @@ const Planta = {
     const com = [rect(pl.ban), pl.quarto && rect(pl.quarto)].filter(Boolean), serve = m => { const o = this.ocupa(m); return Math.abs(o[0])+o[2] < pl.X-.05 && Math.abs(o[1])+o[3] < pl.Z-.05 && !com.some(r => this.bate(o,r,.1)) && !feito.some(f => this.bate(o,f,.25)); };
     for (const m of sobra) { if (!DECO[m[0]] || !DECO[m[0]].t[0]) continue; if (!serve(m)) { let b = null, bd = 1e9; for (let x=-pl.X+.5;x<pl.X;x+=.5) for (let z=-pl.Z+.5;z<pl.Z;z+=.5) { const t = [m[0],x,z,m[3]], d = (x-m[1])**2+(z-m[2])**2; if (d < bd && serve(t)) { bd = d; b = t; } } if (b) { m[1] = b[1]; m[2] = b[2]; } } feito.push(this.ocupa(m)); }
     aviso('A casa ganhou banheiro separado. Seus móveis foram arrumados nos cômodos', 'bom'); },
+  /* piscina dentro de casa foi um erro de projeto: sai da sala e o dinheiro volta inteiro */
+  semPiscina() { const k = acha('Piscina de dentro'); let n = 0; for (let i=(S.casaM||[]).length-1;i>=0;i--) if (S.casaM[i][0] === k) { Casa.tira(i); n++; } if (n) { S.din += DECO[k].pr*n; aviso(`A piscina saiu de dentro de casa e você recebeu ${grana(DECO[k].pr*n)} de volta`, 'bom'); } },
   /* ergue as paredes de dentro */
   monta(s) { const pl = this.de(S.casa), m = new Malha('I2'), H = 2.3, cor = s.tema.parede || '#f3ede0', seg = []; m.em(s.cx,0,s.cz); s.pisos ??= [];
     const par = (x0,z0,x1,z1) => { const dx = Math.abs(x1-x0), dz = Math.abs(z1-z0), x = (x0+x1)/2, z = (z0+z1)/2; if (dx+dz < .05) return; m.cx(x,0,z,dx||.14,H,dz||.14,cor,'parede'); m.cx(x,H,z,(dx||.14)+.04,.05,(dz||.14)+.04,'#ffffff'); m.cx(x,0,z,(dx||.14)+.03,.13,(dz||.14)+.03,'#ffffff'); s.col(x,z,dx||.14,dz||.14,H); seg.push([x0,z0,x1,z1]); };

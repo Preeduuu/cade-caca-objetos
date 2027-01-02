@@ -2,13 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rua do Lucro</title>
 <meta name="description" content="Jogo tycoon 3D online em português: comece fazendo bico, role os dados e construa a sua empresa com até 10 amigos.">
 <meta property="og:title" content="Rua do Lucro"><meta property="og:description" content="Comece fazendo bico, role os dados e construa a sua empresa. Online com até 10 pessoas."><meta property="og:image" content="capa.jpg">
 <meta name="theme-color" content="#e3262e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rua do Lucro">
 <link rel="manifest" href="app.webmanifest?v=22"><link rel="icon" href="icone2-192.png"><link rel="apple-touch-icon" href="icone2-180.png">
-<link rel="stylesheet" href="css/estilo.css?v=24">
+<link rel="stylesheet" href="css/base.css?v=26">
+<link rel="stylesheet" href="css/celular.css?v=26">
+<link rel="stylesheet" href="css/globo.css?v=26">
+<link rel="stylesheet" href="css/editor.css?v=26">
+<link rel="stylesheet" href="css/balada.css?v=26">
+<link rel="stylesheet" href="css/hud-desktop.css?v=26">
+<link rel="stylesheet" href="css/hud-mobile.css?v=26">
 </head>
 <body>
 <div id="app">
@@ -21,7 +27,7 @@
   <div id="faixas"><div id="faixaT" hidden></div><div id="evento" hidden></div><div id="capt" hidden></div></div><div id="fila" hidden></div><div id="festaH" hidden></div><div id="fazendo" hidden><i></i></div><div id="sacola" hidden></div><div id="tanque" hidden></div>
   <div id="joy"><i></i></div>
   <div id="pedais" hidden></div>
-  <div id="vidaR" hidden><i></i></div><div id="procR" hidden></div><div id="vampR" hidden><i></i></div><div id="surtoR" hidden></div><div id="servR" hidden></div><button id="novaV" data-f="atualizaJogo" hidden>Tem versão nova. Atualizar</button>
+  <div id="vidaR" hidden><i></i></div><div id="procR" hidden></div><div id="vampR" hidden><i></i></div><div id="surtoR" hidden></div><div id="servR" hidden></div><div id="radarR" hidden></div><button id="novaV" data-f="atualizaJogo" hidden>Tem versão nova. Atualizar</button>
   <button id="bGesto" aria-label="Gestos"></button>
   <div id="botoes"><button id="bCarro" aria-label="Carro" hidden></button><button id="bCorre" aria-label="Correr"></button><button id="bPulo" aria-label="Pular"></button><button id="bUsar" aria-label="Usar item" hidden></button><button id="bAgacha" aria-label="Agachar"></button><button id="bSenta" aria-label="Sentar" hidden></button></div>
   <button id="bAcao" hidden></button><button id="bFala" hidden></button><button id="bPaz" hidden>Pedir desculpa</button>
@@ -30,6 +36,7 @@
   <div id="teclas">WASD anda, Shift corre, Espaço pula, E usa, T conversa, Q item na mão, F carro, C agacha, X senta, Tab celular, M mapa</div>
 </div>
 <div id="sono"></div>
+<div id="flash" hidden></div>
 <section id="papo"></section>
 <section id="turno"></section>
 <section id="painel"></section>
@@ -38,7 +45,83 @@
 <section id="inicio" class="aberto"><img class="logo" src="logo.png" alt="Rua do Lucro"><div class="lado"><p class="abre">Varrendo a calçada...</p><div class="carrega"><i></i></div></div></section>
 <div id="avisos" aria-live="polite"></div>
 </div>
+<script src="js/diagnostics.js?v=26"></script>
 <script src="libs/three.min.js"></script>
-<script src="js/dados.js?v=24"></script><script src="js/dados-vida.js?v=24"></script><script src="js/perguntas.js?v=24"></script><script src="js/som.js?v=24"></script><script src="js/mundo.js?v=24"></script><script src="js/fisica.js?v=24"></script><script src="js/papo.js?v=24"></script><script src="js/obj.js?v=24"></script><script src="js/arquitetura.js?v=24"></script><script src="js/cidade.js?v=24"></script><script src="js/gente.js?v=24"></script><script src="js/corpo.js?v=24"></script><script src="js/estado.js?v=24"></script><script src="js/rede.js?v=24"></script><script src="js/conta.js?v=24"></script><script src="js/lotes.js?v=24"></script><script src="js/minijogos.js?v=24"></script><script src="js/ui.js?v=24"></script><script src="js/itens.js?v=24"></script><script src="js/produtos.js?v=24"></script><script src="js/filmes.js?v=24"></script><script src="js/interior.js?v=24"></script><script src="js/moveis.js?v=24"></script><script src="js/empresa.js?v=24"></script><script src="js/grupo.js?v=24"></script><script src="js/prateleira.js?v=24"></script><script src="js/salas.js?v=24"></script><script src="js/trabalho.js?v=24"></script><script src="js/vida.js?v=24"></script><script src="js/assina.js?v=24"></script><script src="js/planta.js?v=24"></script><script src="js/casa.js?v=24"></script><script src="js/eu.js?v=24"></script><script src="js/lar.js?v=24"></script><script src="js/achados.js?v=24"></script><script src="js/entrega.js?v=24"></script><script src="js/onibus.js?v=24"></script><script src="js/criador.js?v=24"></script><script src="js/pizza.js?v=24"></script><script src="js/cozinha.js?v=24"></script><script src="js/oficios.js?v=24"></script><script src="js/tarefas.js?v=24"></script><script src="js/hotel.js?v=24"></script><script src="js/bichos.js?v=24"></script><script src="js/brinca.js?v=24"></script><script src="js/norte.js?v=24"></script><script src="js/mar.js?v=24"></script><script src="js/combate.js?v=24"></script><script src="js/risco.js?v=24"></script><script src="js/relevo.js?v=24"></script><script src="js/paises.js?v=24"></script><script src="js/viagem.js?v=24"></script><script src="js/noite.js?v=24"></script><script src="js/vivo.js?v=24"></script><script src="js/servicos.js?v=24"></script><script src="js/vagas.js?v=24"></script><script src="js/tempo.js?v=24"></script><script src="js/direcao.js?v=24"></script><script src="js/conversa.js?v=24"></script><script src="js/fx.js?v=24"></script><script src="js/becos.js?v=24"></script><script src="js/corrida.js?v=24"></script><script src="js/main.js?v=24"></script>
+<!-- a ordem importa: cada arquivo só usa, ao carregar, o que veio antes. Ver o mapa em js/diagnostics.js -->
+<script src="js/procedural-assets.js?v=26"></script>
+<script src="js/world-data.js?v=26"></script>
+<script src="js/state.js?v=26"></script>
+<script src="js/som.js?v=26"></script>
+<script src="js/mundo.js?v=26"></script>
+<script src="js/fisica.js?v=26"></script>
+<script src="js/papo.js?v=26"></script>
+<script src="js/postos.js?v=26"></script>
+<script src="js/obj.js?v=26"></script>
+<script src="js/arquitetura.js?v=26"></script>
+<script src="js/paisagem.js?v=26"></script>
+<script src="js/cidade.js?v=26"></script>
+<script src="js/gente.js?v=26"></script>
+<script src="js/corpo.js?v=26"></script>
+<script src="js/net-sync.js?v=26"></script>
+<script src="js/lotes.js?v=26"></script>
+<script src="js/minijogos.js?v=26"></script>
+<script src="js/ui.js?v=26"></script>
+<script src="js/itens.js?v=26"></script>
+<script src="js/produtos.js?v=26"></script>
+<script src="js/filmes.js?v=26"></script>
+<script src="js/interior.js?v=26"></script>
+<script src="js/moveis.js?v=26"></script>
+<script src="js/interiores.js?v=26"></script>
+<script src="js/celular.js?v=26"></script>
+<script src="js/empresa.js?v=26"></script>
+<script src="js/grupo.js?v=26"></script>
+<script src="js/prateleira.js?v=26"></script>
+<script src="js/salas.js?v=26"></script>
+<script src="js/trabalho.js?v=26"></script>
+<script src="js/vida.js?v=26"></script>
+<script src="js/assina.js?v=26"></script>
+<script src="js/planta.js?v=26"></script>
+<script src="js/casa.js?v=26"></script>
+<script src="js/eu.js?v=26"></script>
+<script src="js/lar.js?v=26"></script>
+<script src="js/achados.js?v=26"></script>
+<script src="js/entrega.js?v=26"></script>
+<script src="js/onibus.js?v=26"></script>
+<script src="js/criador.js?v=26"></script>
+<script src="js/pizza.js?v=26"></script>
+<script src="js/cozinha.js?v=26"></script>
+<script src="js/oficios.js?v=26"></script>
+<script src="js/tarefas.js?v=26"></script>
+<script src="js/hotel.js?v=26"></script>
+<script src="js/bichos.js?v=26"></script>
+<script src="js/brinca.js?v=26"></script>
+<script src="js/norte.js?v=26"></script>
+<script src="js/mar.js?v=26"></script>
+<script src="js/combate.js?v=26"></script>
+<script src="js/risco.js?v=26"></script>
+<script src="js/relevo.js?v=26"></script>
+<script src="js/paises.js?v=26"></script>
+<script src="js/viagem.js?v=26"></script>
+<script src="js/paises2.js?v=26"></script>
+<script src="js/cidades-mundo.js?v=26"></script>
+<script src="js/terra.js?v=26"></script>
+<script src="js/globo.js?v=26"></script>
+<script src="js/presidente.js?v=26"></script>
+<script src="js/city-editor.js?v=26"></script>
+<script src="js/balada.js?v=26"></script>
+<script src="js/noite.js?v=26"></script>
+<script src="js/submundo.js?v=26"></script>
+<script src="js/vivo.js?v=26"></script>
+<script src="js/servicos.js?v=26"></script>
+<script src="js/vagas.js?v=26"></script>
+<script src="js/tempo.js?v=26"></script>
+<script src="js/direcao.js?v=26"></script>
+<script src="js/conversa.js?v=26"></script>
+<script src="js/fx.js?v=26"></script>
+<script src="js/becos.js?v=26"></script>
+<script src="js/corrida.js?v=26"></script>
+<script src="js/detran.js?v=26"></script>
+<script src="js/animations.js?v=26"></script>
+<script src="js/main.js?v=26"></script>
 </body>
 </html>

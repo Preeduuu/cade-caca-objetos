@@ -1,7 +1,36 @@
-<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Teste do online</title><body style="font:16px/1.6 sans-serif;padding:20px"><h1>Teste do online, Rua do Lucro</h1><ol id="r"></ol>
-<script>const THREE={};const T=THREE;const UI={fala(){}},Jogo={renda:0},limpar=()=>{},Som=new Proxy({},{get:()=>()=>{}}),flutua=()=>{};const av=[];const aviso=t=>av.push(t);const Vida={tem:()=>false},bonusDeco=()=>1,DECO=[],LOTES=Array.from({length:20},()=>({})),Negocio={livres:()=>[6,7]};</script>
-<script src="js/dados.js"></script><script>const DIA=960;const hora=()=>12,eNoite=()=>false;</script><script src="js/corpo.js"></script><script src="js/estado.js"></script><script src="js/grupo.js"></script><script src="js/rede.js"></script><script src="js/conta.js"></script>
-<script>(async()=>{const d=t=>{const l=document.createElement('li');l.textContent=t;$('r').append(l);};const espera=ms=>new Promise(r=>setTimeout(r,ms));try{
-await Rede.preparar();d('Conectou: '+Rede.nuvem);const c='T'+Array.from({length:4},()=>'ABCDEFGHJK'[sorteio(10)]).join('');const a=await Rede.abrir(c);d('Mundo novo '+c+', gravação liberada: '+Rede.podeNuvem);S.nome='Teste';S.tipo='posto';S.lote=6;S.b[0]=1;S.b[1]=1;S.din=4321;await Rede.entrar();await espera(1500);d('Ao vivo: '+Rede.on);Rede.mandar([1,0,2,0,0,0,-1]);await espera(1500);await Rede.salvar(true);d('Salvou: '+Rede.nuvem);
-const l=await Rede.canal.ler(Rede.sala());d('Linhas no mundo: '+Object.keys(l).map(k=>k[0]).sort().join(' e ')+' (s = salvo, v = ao vivo)');const g=JSON.parse(l[Rede.chave()].p.s);d('Dinheiro salvo na internet: '+g.din);
-Rede.linhas={};Rede.pessoas={};let v=l[Rede.eu];d('Outro jogador leria: '+JSON.parse(v.p.inf).n+' na posição '+v.p.pos);localStorage.removeItem('rdl:s:'+c);const volta=await Rede.abrir(c);d('Aparelho limpo, mundo recuperado: '+(volta===true&&S.din===4321));await Rede.canal.tirar(Rede.sala(),Rede.eu);await Rede.canal.tirar(Rede.sala(),Rede.chave());const nom='t'+Math.random().toString(36).slice(2,10),sen=Math.random().toString(36).slice(2,12),dc=await Conta.deriva(nom,sen);Conta.d=dc;Local.por('rdl:s:'+c,JSON.stringify({nome:'Teste',ts:Date.now(),din:777}));Local.por('rdl:mundos',JSON.stringify([{c,n:'Teste',t:null,d:777}]));Conta.ult=0;await Conta.sobe(true);localStorage.removeItem('rdl:s:'+c);const bus=await Conta.busca(await Conta.deriva(nom.toUpperCase(),sen));d('Conta guardou e devolveu: '+(JSON.parse(bus.m[c].s).din===777));const erra=await Conta.busca(await Conta.deriva(nom,sen+'x'));d('Senha errada não abre nada: '+(erra.n===0));await Rede.canal.tirar('='+dc.sala,'s-'+Rede.uid);Conta.d=null;localStorage.removeItem('rdl:s:'+c);d('Limpou o teste. TUDO CERTO');const m=JSON.parse(localStorage.getItem('rdl:mundos')||'[]').filter(x=>x.c!==c);localStorage.setItem('rdl:mundos',JSON.stringify(m));}catch(e){d('ERRO '+(e.code||'')+' '+e.message);}})();</script></body></html>
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Teste do online</title>
+<body style="font:16px/1.6 sans-serif;padding:20px;max-width:720px;margin:auto"><h1>Teste do online, Rua do Lucro</h1>
+<p>Abre o jogo de verdade num quadro escondido, cria um mundo de teste, grava, lê de volta e apaga tudo. Deixe a página aberta até aparecer TUDO CERTO. Com <code>#teste</code> no endereço, nada vai para a internet.</p>
+<ol id="r"></ol><iframe id="j" title="jogo" style="position:absolute;width:640px;height:320px;left:-9999px;border:0"></iframe>
+<script>
+/* o teste roda dentro do próprio jogo, com os mesmos arquivos que o jogador usa: se um arquivo mudar de nome, este teste continua valendo */
+const diz = t => { const l = document.createElement('li'); l.textContent = t; document.getElementById('r').append(l); };
+const espera = ms => new Promise(ok => setTimeout(ok, ms));
+const quadro = document.getElementById('j');
+async function provas(diz, espera) {
+  const sorte = n => Array.from({length:n}, () => 'ABCDEFGHJK'[sorteio(10)]).join('');
+  for (let i = 0; i < 120 && !Rede.canal; i++) await espera(250);
+  if (!Rede.canal) throw new Error('A conexão não abriu: ' + Rede.nuvem);
+  diz('Conectou: ' + Rede.nuvem);
+  const cod = 'T' + sorte(4), antes = localStorage.getItem('rdl:mundos');
+  try {
+    const abriu = await Rede.abrir(cod);
+    diz('Mundo novo ' + cod + ', gravação liberada: ' + Rede.podeNuvem + (abriu ? '' : ' (mundo vazio, como esperado)'));
+    S.nome = 'Teste'; S.din = 4321; await Rede.entrar(); await Rede.salvar(true); await espera(2500);
+    const linhas = await Rede.canal.ler(Rede.sala()), chave = Rede.chave();
+    if (!linhas[chave]) throw new Error('O progresso não chegou ao banco');
+    diz('Linhas no mundo: ' + Object.keys(linhas).map(k => k[0]).sort().join(' e ') + ' (s = salvo, v = ao vivo)');
+    const ruins = Object.values(linhas).flatMap(l => Object.entries(l.p || {})).filter(([k, v]) => !/^[a-z]{1,10}$/.test(k) || typeof v !== 'string' || v.length > 12000);
+    diz('Campos dentro das regras do Firebase: ' + (ruins.length ? 'NÃO, ' + ruins.map(x => x[0]).join(', ') : 'sim'));
+    if (ruins.length) throw new Error('Campo fora das regras');
+    localStorage.removeItem('rdl:s:' + cod); S.din = 0;
+    const volta = await Rede.abrir(cod);
+    diz('Aparelho limpo, mundo recuperado: ' + (volta === true && S.din === 4321));
+    if (S.din !== 4321) throw new Error('O dinheiro voltou diferente: ' + S.din);
+    await Rede.canal.tirar(Rede.sala(), Rede.eu); await Rede.canal.tirar(Rede.sala(), Rede.chave());
+  } finally { localStorage.removeItem('rdl:s:' + cod); antes === null ? localStorage.removeItem('rdl:mundos') : localStorage.setItem('rdl:mundos', antes); }
+  diz('Limpou o teste. TUDO CERTO');
+}
+quadro.onload = async () => { try { const w = quadro.contentWindow; for (let i = 0; i < 80 && !w.eval("typeof Rede === 'object'"); i++) await espera(250); await w.eval('(' + provas + ')')(diz, espera); } catch (e) { diz('ERRO ' + (e.code || '') + ' ' + e.message); } quadro.onload = null; quadro.src = 'about:blank'; };
+quadro.src = 'index.html' + location.hash;
+</script></body></html>

@@ -27,7 +27,7 @@ const Papo = {t:2, fila:[], quem:[],
 
 /* ---------- SENTAR: toda cadeira, sofá e banco do jogo entra nesta lista sozinho ---------- */
 const PIF = Math.PI;
-const LUGARES = {mesa1:[[0,.95,PIF],[0,-.95,0]], poltrona:[[0,-.04,PIF]], sofa:[[-.48,-.08,PIF],[.48,-.08,PIF]], bancoIgreja:[[-1.1,0,PIF],[0,0,PIF],[1.1,0,PIF]], mesaJantar:[[-.5,.8,PIF],[.5,.8,PIF],[-.5,-.8,0],[.5,-.8,0]], mesa:[[-1,.85,PIF],[1,.85,PIF],[-1,-.85,0],[1,-.85,0]], pc:[[1.5,-.6,2.6]]};
+const LUGARES = {mesa1:[[0,1.08,PIF],[0,-1.08,0]], poltrona:[[0,-.04,PIF]], sofa:[[-.48,-.17,PIF],[.48,-.17,PIF]], bancoIgreja:[[-1.1,0,PIF],[0,0,PIF],[1.1,0,PIF]], mesaJantar:[[-.5,.8,PIF],[.5,.8,PIF],[-.5,-.8,0],[.5,-.8,0]], mesa:[[-1,.85,PIF],[1,.85,PIF],[-1,-.85,0],[1,-.85,0]], pc:[[1.5,-.6,2.6]]};
 const LUGAR_OBJ = {park_bench:[[-.42,.02,0],[.42,.02,0]], office_desk_chair:[[0,0,0]], mid_century_lounge_chair:[[0,0,0]], SchoolChair_01:[[0,0,0]], vintage_day_bed:[[-.45,.05,0],[.45,.05,0]], porcelain_toilet:[[0,.06,0]]};
 /* onde dá para deitar quando não há cama: [onde ficam os pés (x), fundo (z), altura] */
 const DEITAR = {sofa:[-.86,-.06,.37], park_bench:[-.86,.06,.42], vintage_day_bed:[-.86,.05,.38]};
