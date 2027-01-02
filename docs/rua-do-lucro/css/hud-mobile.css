@@ -25,7 +25,7 @@
 .pedais #bAcao:active{transform:translateY(2px)}
 .ocupado #bGesto,.pedais #bGesto,.criando #bGesto{display:none}
 .com-painel #app:not(.largo) :is(#bAcao,#faixas,#barraI,#botoes){display:none}
-.com-painel #app:not(.largo) #avisos{left:12px;right:auto;transform:none;bottom:14px;width:min(44%,300px);justify-items:start}
+.com-painel #app:not(.largo) #avisos{left:12px;right:auto;transform:none;top:auto;bottom:14px;width:min(44%,300px);justify-items:start}
 #pedais [data-p=nit]{right:18px;bottom:146px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#123a5c 58%,transparent 60%),conic-gradient(#5ad1ff var(--n,40%),#1a1512b0 0);border:0}
 #pedais [data-p=nit].cheio{animation:nit .7s infinite alternate}
 #pedais [data-p=nit].on{background:#5ad1ff;color:#0b2233}

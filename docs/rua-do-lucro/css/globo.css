@@ -3,7 +3,7 @@
 .globo canvas{display:block;width:100%;touch-action:none;cursor:grab}
 .gloZ{position:absolute;right:8px;bottom:8px;display:grid;gap:6px}
 .gloZ button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:22px;line-height:1;background:#ffffffe6;color:#10243a}
-.abas2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.abas2 button{display:flex;gap:6px;align-items:center;justify-content:center}.abas2 button.on{background:var(--ac);color:#fff}
+.abas2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.abas2 button{display:flex;gap:6px;align-items:center;justify-content:center}.abas2 button.on{background:var(--ac);color:#fff}
 #gloInfo .legenda{display:flex;flex-wrap:wrap;gap:6px}#gloInfo .legenda button{min-height:40px;padding:6px 12px}
 #gloInfo .grande{margin-top:8px}
 #voo{position:fixed;inset:0;z-index:60;background:#071226;animation:vooE .3s;transition:opacity .4s}

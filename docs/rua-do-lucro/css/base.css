@@ -69,7 +69,7 @@ h3{font-size:18px;margin:18px 0 8px}
 #info #fich{color:var(--am)}
 #info #hora{font:400 22px/1 Lilita,sans-serif}
 #bCel{width:54px;height:54px;padding:0;display:grid;place-items:center;background:var(--ac);color:#fff;border-radius:12px;box-shadow:inset 0 -4px 0 var(--ac2)}
-#faixas{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:max-content;max-width:36%;pointer-events:none}
+#faixas{position:absolute;left:304px;right:max(150px,min(304px,calc(100% - 640px)));top:10px;display:grid;gap:6px;justify-items:center;pointer-events:none}
 #evento,#capt{background:var(--ac);color:#fff;border-radius:5px;padding:6px 14px;font-size:14px;line-height:1.2;text-align:center}
 #evento b{display:block;font:400 18px/1.1 Lilita,sans-serif;color:var(--am)}
 #capt{background:var(--tinta)}
@@ -110,7 +110,7 @@ h3{font-size:18px;margin:18px 0 8px}
 #painel header .x,#criar header button{background:var(--ac2);color:#fff}
 #painel h2,#criar h2{flex:1}
 .x{width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none}
-.corpo{overflow-y:auto;padding:4px 16px 22px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.corpo{overflow-y:auto;padding:12px 16px 22px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
 .apps button{background:none;padding:0;display:grid;justify-items:center;gap:5px;font-size:13px}
 .apps .ic{width:54px;height:54px;padding:13px;border-radius:12px;box-shadow:inset 0 -4px 0 #0003;background:var(--c);color:#fff}
@@ -379,7 +379,7 @@ small.pos,b.pos{color:var(--din)!important}
 #bAcao{right:218px;max-width:34%}
 
 /* barra de itens: 8 quadradinhos embaixo, no meio */
-#barraI{left:46%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;max-width:none;overflow:visible;padding:4px;background:#1a151299;border-radius:10px;--q:min(46px,calc(var(--vw)*5.300))}
+#barraI{left:auto;right:max(222px,calc(54% - var(--q)*4 - 18px));bottom:8px;transform:none;display:flex;gap:4px;max-width:none;overflow:visible;padding:4px;background:#1a151299;border-radius:10px;--q:min(46px,calc(var(--vw)*5.300))}
 #barraI button,#barraI span{position:relative;flex:none;width:var(--q);height:var(--q);min-height:0;padding:0;border-radius:7px;background:#fffdf61f;border:2px solid #ffffff38;display:grid;place-items:center}
 #barraI button{background:#fffdf6d9}
 #barraI .on{border-color:var(--am);background:#fff;box-shadow:0 0 0 2px var(--am)}
@@ -391,7 +391,9 @@ small.pos,b.pos{color:var(--din)!important}
 #sacola{left:46%;bottom:14px}
 #bAcao{right:auto;left:46%;transform:translateX(-50%);bottom:82px;max-width:44%}
 #bAcao:active{transform:translate(-50%,2px)}
-#avisos{bottom:146px}
+/* avisos no alto, abaixo da faixa do evento: o meio da tela fica livre para o boneco */
+#avisos{bottom:auto;top:84px;left:304px;right:max(150px,min(304px,calc(100% - 640px)));transform:none;width:auto}
+body:has(#procR:not([hidden])) #avisos{top:150px}
 #fazendo{left:46%;bottom:146px}
 #topo{width:min(340px,44%)}
 #obj{max-width:270px}
@@ -426,7 +428,7 @@ small.pos,b.pos{color:var(--din)!important}
 #papo p{margin:0;font-size:17px;font-weight:500;line-height:1.3}
 #papo .ops2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px}
 #papo .ops2 button{flex:1 1 auto;min-height:44px;padding:6px 12px;font-size:14px;font-weight:700;line-height:1.15}
-.papeando #avisos{bottom:190px}
+.papeando #avisos{top:12px}
 .et.brava{background:var(--mal);color:#fff;font-weight:700}
 .et.vidaB{width:64px;height:8px;padding:1px;background:#1a1512;border-radius:5px}
 .et.vidaB i{display:block;height:100%;background:var(--mal);border-radius:4px}
@@ -543,7 +545,7 @@ small.pos,b.pos{color:var(--din)!important}
 /* ---------- EU: humor, vontades, habilidades, coleção ---------- */
 #bEu{pointer-events:auto;width:40px;height:40px;min-height:0;padding:3px;margin-left:6px;border-radius:50%;background:var(--papel);display:inline-grid;place-items:center;vertical-align:top;box-shadow:inset 0 0 0 2px var(--c,#6b9a4b);position:relative}
 #bEu.novo::after{content:"";position:absolute;right:-2px;top:-2px;width:13px;height:13px;border-radius:50%;background:#e3262e;border:2px solid #fff}
-.abasE{display:flex;gap:6px;margin-bottom:10px;position:sticky;top:0;z-index:2;background:var(--papel);padding:4px 0}
+.abasE{display:flex;gap:6px;margin-bottom:10px;position:sticky;top:-12px;z-index:2;background:var(--papel);padding:4px 0}
 .abasE button{flex:1;min-height:40px;padding:6px 4px;font-size:13px;border-radius:10px}
 .abasE .on{background:#1a1512;color:#fff}
 .humor{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c) 16%,#fff);border:2px solid var(--c)}
@@ -618,7 +620,7 @@ small.pos,b.pos{color:var(--din)!important}
 .ops.cor2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .ops.cor2 button{display:flex;align-items:center;gap:8px;min-height:44px;width:auto;font-size:13px;text-align:left;justify-content:flex-start}
 .ops.cor2 i{width:26px;height:26px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1px #0003}
-#vidaR{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:min(210px,26%);height:12px;border-radius:7px;background:#1a1512b8;padding:2px;overflow:hidden}
+#vidaR{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);width:min(210px,26%);height:12px;border-radius:7px;background:#1a1512b8;padding:2px;overflow:hidden}
 #vidaR[hidden]{display:none}
 #vidaR i{display:block;height:100%;border-radius:5px;background:#e3262e}
 #procR{position:absolute;left:50%;top:30px;transform:translateX(-50%);color:#ffd21f;font:400 22px/1 Lilita,sans-serif;text-shadow:0 1px 3px #000;text-align:center;pointer-events:none}
@@ -703,3 +705,5 @@ body:has(#procR:not([hidden])) #faixas{top:84px}
 body:has(#procR:not([hidden])) #evento{padding:3px 12px;font-size:13px}
 body:has(#radarR:not([hidden])) #faixas{display:none}
 .pecas img[src*="itens/ac/"]{object-fit:contain;object-position:50% 50%;padding:4px}
+.abasE.fixa{position:static}
+.rotulo{margin:10px 0 2px;font-weight:600}

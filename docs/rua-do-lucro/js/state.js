@@ -23,7 +23,7 @@ document.addEventListener('visibilitychange', () => document.hidden ? Relogio.do
 let S = null;
 const novoSave = () => ({v:1, nome:'', look:lookCriado(), closet:[], din:20, nec:{fome:62,sede:70,energia:88,higiene:85,diversao:65}, xp:0, combo:0, alvara:0,
   lote:-1, tipo:null, b:Array(30).fill(0), est:Array(10).fill(1), crew:{}, slots:Array.from({length:10},()=>[]), estoque:100, caixa:0, estrelas:0, fichas:1, pity:0, giros:0, auto:1,
-  carros:[], carro:-1, tanque:0, tanques:{}, danos:{}, seguro:{}, det:{pts:0, mul:[], susp:0}, pol:[0,0], casa:0, carteira:{}, fac:null, rep:0, passo:0, st:{}, dia:null, mochila:{}, mao:null, deco:[], ps:null, buff:{}, visto:{}, pos:[0,30,0], ts:0, vida:null, casaM:null, frio:{}, casaT:0, criado:agoraMs(), esquema:ESQUEMA, recebidos:{}, envios:[], filR:1, cel:{m:0, rec:{}}});
+  carros:[], carro:-1, tanque:0, tanques:{}, danos:{}, seguro:{}, det:{pts:0, mul:[], susp:0}, pol:[0,0], casa:0, carteira:{}, fac:null, rep:0, passo:0, st:{}, dia:null, mochila:{}, mao:null, deco:[], ps:null, buff:{}, visto:{}, pos:[0,30,0], ts:0, vida:null, casaM:null, frio:{}, casaT:0, criado:agoraMs(), esquema:ESQUEMA, recebidos:{}, envios:[], filR:1, cel:{m:0, rec:{}}, metas:{c:{}, al:{}, g:{}}});
 
 /* ---------- VERSÃO DO SAVE ----------
    Cada número é um passo que transforma o save da versão anterior. Save antigo nunca é descartado:
@@ -72,7 +72,7 @@ const gastoEstoque = () => { let g = .2; for (const i of S.slots.flat()) g *= FU
 const custoEstoque = () => Math.max(8, producao(S, true).liq * 45 * (100-S.estoque)/100) * (evento()?.est || 1);
 function ganhar(v, onde) { S.din += v; soma('ganho', v); FX.dinheiro(v); if (onde) flutua('+' + grana(v), onde, 'g'); }
 function pagar(v) { if (S.din < v) { aviso('Faltam ' + grana(v - S.din), 'ruim'); Som.erro(); return false; } S.din -= v; return true; }
-function soma(k, n = 1) { S.st[k] = (S.st[k] || 0) + n; Eu.conta(k, n); Festa.conta(k, n); Vivo.conta(k, n); const d = S.dia; if (d) for (const q of d.q) if (q.k === k && !q.ok) { q.n += n; if (q.n >= q.meta) { q.n = q.meta; q.ok = 1; const pr = premioDia(); S.din += pr; S.fichas += 2; aviso(`Missão do dia feita: ${grana(pr)} e 2 fichas`, 'bom'); Som.festa(2); } } }
+function soma(k, n = 1) { S.st[k] = (S.st[k] || 0) + n; Eu.conta(k, n); Festa.conta(k, n); Vivo.conta(k, n); MetaCid.conta(k, n); const d = S.dia; if (d) for (const q of d.q) if (q.k === k && !q.ok) { q.n += n; if (q.n >= q.meta) { q.n = q.meta; q.ok = 1; const pr = premioDia(); S.din += pr; S.fichas += 2; aviso(`Missão do dia feita: ${grana(pr)} e 2 fichas`, 'bom'); Som.festa(2); } } }
 const premioDia = () => Math.max(120, producao(S, true).liq * 240);
 function missoesDoDia() { const hoje = new Date(agoraMs()).toLocaleDateString('sv'); if (S.dia?.d === hoje) return; const l = DIARIAS.filter(q => S.tipo || q[0] === 'bicos' || q[0] === 'vip').sort(() => Math.random()-.5).slice(0,3); S.dia = {d:hoje, q:l.map(q => { const meta = q[2][Math.min(2, Math.floor(Math.random()*2)+(S.estrelas>1?1:0))]; return {k:q[0], t:q[1].replace('{}', meta), meta, n:0}; })}; }
 

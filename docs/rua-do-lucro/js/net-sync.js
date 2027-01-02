@@ -115,7 +115,7 @@ const Rede = {uid:null, cod:null, canal:null, on:false, pessoas:{}, docs:{}, lin
 const Local = {mem:{}, ler(k) { try { return localStorage.getItem(k) ?? this.mem[k] ?? null; } catch (e) { return this.mem[k] ?? null; } }, por(k, v) { this.mem[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }, tira(k) { delete this.mem[k]; try { localStorage.removeItem(k); } catch (e) {} }};
 const corOk = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#888888';
 const TODOS_LOOKS = new Set([...CIVIS, ...UNIFORMES, ...ROUPAS.filter(r => r.c.p).map(r => r.c.p)]);
-const lookOk = l => { l = l || {}; const c = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null; return {p:TODOS_LOOKS.has(l.p) ? l.p : CIVIS[0], ct:c(l.ct), cp:c(l.cp), cs:c(l.cs), ac:lim(l.ac|0,0,5), c:Corpo.ok(l.c)}; };
+const lookOk = l => { l = l || {}; const c = v => /^#[0-9a-f]{6}$/i.test(v) ? v : null; return {p:TODOS_LOOKS.has(l.p) ? l.p : CIVIS[0], ct:c(l.ct), cp:c(l.cp), cs:c(l.cs), ac:lim(l.ac|0,0,ACC.length-1), c:Corpo.ok(l.c)}; };
 
 
 /* CONTA.JS — login para nunca perder o jogo. Usuário e senha abrem o mesmo progresso em qualquer celular.
