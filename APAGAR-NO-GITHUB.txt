@@ -1,0 +1,9 @@
+Estes arquivos foram trocados por outros de nome novo. Pode apagar no GitHub:
+docs/rua-do-lucro/CREDITOS.md
+docs/rua-do-lucro/css/estilo.css
+docs/rua-do-lucro/js/conta.js
+docs/rua-do-lucro/js/dados-vida.js
+docs/rua-do-lucro/js/dados.js
+docs/rua-do-lucro/js/estado.js
+docs/rua-do-lucro/js/perguntas.js
+docs/rua-do-lucro/js/rede.js
