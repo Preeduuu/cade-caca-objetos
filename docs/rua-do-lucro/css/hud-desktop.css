@@ -1,0 +1,11 @@
+/* HUD-DESKTOP.CSS — tela grande (classe .largo, posta por Tela em mundo.js) e teclado. Vem depois de base.css. */
+.largo #topo{width:320px}
+.largo #bAcao{bottom:34px}
+.largo #painel,.largo #criar{right:16px;top:16px;bottom:auto;width:440px;max-height:calc(var(--vh)*96 - 16px);border-radius:12px;overflow:hidden}
+.largo #criar{bottom:16px}
+.largo #bAcao{bottom:88px}
+.largo #teclas{bottom:72px}
+.largo #papo{left:50%;right:auto;transform:translateX(-50%);width:min(820px,94%);bottom:16px;border-radius:12px}
+/* a linha de teclas ficava em cima da barra de itens em janela baixa */
+#teclas{bottom:70px;max-width:34%;line-height:1.35}
+.largo #teclas{max-width:none}

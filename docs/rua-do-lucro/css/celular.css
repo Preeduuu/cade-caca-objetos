@@ -1,0 +1,19 @@
+/* celular do jogo: moldura de cada aparelho, loja, mapa-múndi e joguinhos */
+.telaCel{border-radius:18px;padding:12px 12px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--ct) 55%,#fff),color-mix(in srgb,var(--ct) 18%,#fff));box-shadow:0 0 0 5px var(--cc),0 8px 0 4px #0002;margin:6px 6px 18px}
+.telaCel.mod0{border-radius:12px;background:#dfe5cf}
+.telaCel .apps span,.apps.trava span{font-weight:600;text-align:center;line-height:1.1}
+.topoCel{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:14px;color:#1d1f23}
+.topoCel b{font-size:17px}.topoCel span{flex:1;opacity:.75}.topoCel button{font-size:12px;padding:5px 11px;min-height:32px;border-radius:99px;background:var(--cc);color:#fff}
+.apps.trava .ic{filter:grayscale(.85);opacity:.5}.apps.trava small{font-size:11px;opacity:.75;margin-top:-3px}
+.fotoCel{width:54px;height:54px;flex:none}
+#painel.dobra{width:min(94vw,720px)!important}#painel.dobra .apps{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+.mundiM{position:relative;border-radius:12px;overflow:hidden;margin:4px 0 12px;box-shadow:inset 0 0 0 2px #0002}.mundiM svg:not(.ic){display:block;width:100%;height:auto}
+.pinM{position:absolute;width:30px;height:30px;min-height:0;padding:0;transform:translate(-50%,-50%);background:none;border:0;display:grid;place-items:center}
+.pinM::before{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--c,#2f74d0);border:2px solid #fff;box-shadow:0 1px 3px #0007}
+.pinM.on::before{width:18px;height:18px}.pinM span{position:absolute;top:21px;font-size:10px;font-weight:700;white-space:nowrap;color:#10243a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff;pointer-events:none}
+.pinM.eu{pointer-events:none}.pinM.eu::before{width:20px;height:20px;background:#e3262e}.pinM.eu .ic{position:relative;width:12px;height:12px;color:#fff}
+.rotaM{animation:rotaM 1s linear infinite}@keyframes rotaM{to{stroke-dashoffset:-5}}
+.jogoC{position:relative}.jogoC canvas{display:block;width:min(100%,calc(var(--vh)*64));aspect-ratio:1;margin:0 auto;border-radius:12px;touch-action:none;background:#222}
+.placarC{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:12px}.placarC b{display:block;font-size:19px;line-height:1.1}.placarC small{font-size:11px;font-weight:500}
+.capaC{position:absolute;inset:48px 0 0;display:grid;align-content:center;justify-items:center;gap:8px;text-align:center;padding:18px;background:#101827b8;color:#fff;border-radius:12px}.capaC[hidden]{display:none}.capaC h3{font-size:24px;margin:0;color:#fff}.capaC p{margin:0;max-width:30ch}.capaC .grande{width:auto;min-width:190px}
+@media(prefers-reduced-motion:reduce){.rotaM{animation:none}}

@@ -1,0 +1,17 @@
+/* editor da cidade visto de cima e tela da Presidência */
+body.editando #hud,body.editando #marcas{display:none!important}
+#edt{position:absolute;inset:0;z-index:12;pointer-events:none}#edt>*{pointer-events:auto;position:absolute}
+#edt .area{inset:0;touch-action:none;cursor:crosshair}
+#edt .topoE{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:8px;display:flex;gap:8px;align-items:center;pointer-events:none}
+#edt .topoE span,#edt .topoE em{display:flex;gap:6px;align-items:center;background:#1a1512e0;color:#fff;border-radius:9px;padding:7px 11px;font-style:normal;white-space:nowrap}
+#edt .topoE em{opacity:.92;overflow:hidden;text-overflow:ellipsis;display:block}#edt .topoE button{margin-left:auto;pointer-events:auto;background:var(--din);color:#fff;font-weight:700}
+#edt svg{width:20px;height:20px;flex:none}
+#edt .ladoE{right:max(10px,env(safe-area-inset-right));top:62px;display:grid;gap:7px}#edt .ladoE button{width:46px;height:44px;padding:0;display:grid;place-items:center;background:#fffdf6;box-shadow:var(--sombra)}
+#edt .ladoE button.on{background:var(--am)}#edt .ladoE button:disabled{opacity:.45}
+#edt .dicaE{left:max(10px,env(safe-area-inset-left));top:58px;max-width:min(60%,420px);background:#fffdf6;border-radius:9px;padding:8px 12px;font-weight:600;pointer-events:none;box-shadow:var(--sombra)}#edt .dicaE.mal{background:var(--mal);color:#fff}
+#edt .baseE{left:0;right:0;bottom:0;padding:8px max(10px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom));background:linear-gradient(#1a151200,#1a1512cc 35%)}
+#edt .abaE,#edt .pecasE{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#edt .abaE{margin-bottom:6px}#edt .abaE button{white-space:nowrap;min-height:38px;padding:5px 12px;display:flex;gap:5px;align-items:center;font-weight:600}
+#edt .abaE button.on{background:var(--ac);color:#fff}
+#edt .pecasE button{flex:none;width:104px;min-height:66px;display:grid;justify-items:center;align-content:center;gap:2px;padding:5px 6px;background:#fffdf6;text-align:center;line-height:1.15}#edt .pecasE b{font-size:13px}#edt .pecasE small{color:var(--din2);font-weight:600;font-size:12px}
+#edt .pecasE button.on{background:var(--am);outline:3px solid #fff;outline-offset:-3px}#edt .pecasE .trancada{opacity:.6}#edt .pecasE .trancada small{color:var(--fraco)}
+.fichaN{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.fichaN span{background:var(--fundo);border-radius:10px;padding:8px;text-align:center;color:var(--fraco);font-size:13px}.fichaN b{display:block;font-size:19px;color:var(--tinta)}
